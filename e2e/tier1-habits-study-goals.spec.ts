@@ -280,9 +280,9 @@ test.describe('F7: Habit Tracker (Tier 1)', () => {
       .locator('article, section, li, div')
       .filter({ hasText: /streak|\b\d+\s*d\b/i })
       .filter({
-        has: main
+        has: page
           .getByRole('checkbox')
-          .or(main.getByRole('button', { name: /check|complete|done|toggle|log|mark/i })),
+          .or(page.getByRole('button', { name: /check|complete|done|toggle|log|mark/i })),
       })
       .last();
     await expect(habitCard).toBeVisible();
@@ -419,7 +419,7 @@ test.describe('F7: Habit Tracker (Tier 1)', () => {
     const editedCard = reloadedMain
       .locator('article, section, li, div')
       .filter({ hasText: 'Edited Evening Stretch' })
-      .filter({ has: reloadedMain.getByRole('button', { name: /delete|remove/i }) })
+      .filter({ has: page.getByRole('button', { name: /delete|remove/i }) })
       .last();
     const deleteBtn = editedCard.getByRole('button', { name: /delete|remove/i }).first();
     await expect(deleteBtn).toBeVisible();

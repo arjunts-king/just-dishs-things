@@ -141,7 +141,7 @@ describe('<App /> integration (setup.ts observers, navigation, themes, hydration
     });
     fireEvent.click(within(desktopSidebar).getByRole('button', { name: 'Me' }));
 
-    fireEvent.click(screen.getByRole('button', { name: /export json/i }));
+    fireEvent.click(screen.getByRole('button', { name: /preview json/i }));
     const exportDialog = screen.getByRole('dialog', {
       name: /export .* json/i,
     });

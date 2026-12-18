@@ -2,10 +2,15 @@ import React from 'react';
 import { MotionConfig } from 'framer-motion';
 import { PlannerProvider, usePlanner } from './store/PlannerContext';
 import { AppShell } from './components/layout/AppShell';
-import { SectionPreview } from './components/layout/SectionPreview';
 import { TodayView } from './views/TodayView';
 import { MyWeekView } from './views/MyWeekView';
 import { SleepView } from './views/SleepView';
+import { HabitsView } from './views/HabitsView';
+import { StudyView } from './views/StudyView';
+import { GoalsView } from './views/GoalsView';
+import { NotesView } from './views/NotesView';
+import { CoachesView } from './views/CoachesView';
+import { MeView } from './views/MeView';
 
 const PlannerViewport: React.FC = () => {
   const { activeSection } = usePlanner();
@@ -17,8 +22,18 @@ const PlannerViewport: React.FC = () => {
         <MyWeekView />
       ) : activeSection === 'sleep' ? (
         <SleepView />
+      ) : activeSection === 'habits' ? (
+        <HabitsView />
+      ) : activeSection === 'study' ? (
+        <StudyView />
+      ) : activeSection === 'goals' ? (
+        <GoalsView />
+      ) : activeSection === 'notes' ? (
+        <NotesView />
+      ) : activeSection === 'coaches' ? (
+        <CoachesView />
       ) : (
-        <SectionPreview section={activeSection} />
+        <MeView />
       )}
     </AppShell>
   );

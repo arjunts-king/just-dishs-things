@@ -292,7 +292,7 @@ test.describe('F10: Searchable Notes (Tier 1)', () => {
       main
         .locator('article, section, li, div')
         .filter({ hasText: title })
-        .filter({ has: main.getByRole('button', { name: /pin|unpin/i }) })
+        .filter({ has: page.getByRole('button', { name: /pin|unpin/i }) })
         .last();
 
     const alphaCard = getNoteCard('Alpha Pin Target Note');
@@ -629,7 +629,7 @@ test.describe('F12: Me Profile, Theme & Persistence (Tier 1)', () => {
     const themeSection = main
       .locator('section, article, div')
       .filter({ hasText: /theme|preset/i })
-      .filter({ has: main.getByRole('button').or(main.getByRole('radio')) })
+      .filter({ has: page.getByRole('button').or(page.getByRole('radio')) })
       .last();
     const presets = themeSection
       .getByRole('button')
