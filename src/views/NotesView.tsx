@@ -271,7 +271,7 @@ export const NotesView: React.FC = () => {
               className="flex flex-col justify-between gap-3 min-w-0"
             >
               <div className="space-y-2.5">
-                <div className="flex items-start justify-between gap-2">
+                <div className="flex flex-wrap items-start justify-between gap-2">
                   <h2 className="font-[var(--font-display)] text-lg font-extrabold text-white break-words min-w-0">
                     {note.title}
                   </h2>
@@ -281,7 +281,7 @@ export const NotesView: React.FC = () => {
                       type="button"
                       onClick={() => actions.togglePinNote(note.id)}
                       aria-pressed={note.pinned}
-                      aria-label={note.pinned ? `Unpin ${note.title}` : `Pin ${note.title}`}
+                      aria-label={note.pinned ? 'Unpin note' : 'Pin note'}
                       className={`min-h-[36px] min-w-[36px] rounded-full flex items-center justify-center border transition-colors cursor-pointer ${
                         note.pinned
                           ? 'bg-white text-[#5A0E31] border-white'
@@ -297,7 +297,7 @@ export const NotesView: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => openEditModal(note)}
-                      aria-label={`Edit ${note.title}`}
+                      aria-label="Edit note"
                       className="min-h-[36px] min-w-[36px] rounded-full bg-white/10 text-white border border-white/20 hover:bg-white/20 flex items-center justify-center cursor-pointer"
                     >
                       <Edit3 className="w-3.5 h-3.5" aria-hidden="true" />
@@ -305,7 +305,7 @@ export const NotesView: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => handleDeleteNote(note)}
-                      aria-label={`Delete ${note.title}`}
+                      aria-label="Delete note"
                       className="min-h-[36px] min-w-[36px] rounded-full bg-white/10 text-white border border-white/20 hover:bg-rose-500/80 flex items-center justify-center cursor-pointer"
                     >
                       <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />

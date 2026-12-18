@@ -997,11 +997,11 @@ test.describe('F3: Today Daily Planner (Tier 2)', () => {
     const todoRow = main
       .locator('li, [role="listitem"], article, div')
       .filter({ hasText: 'Mobile Keyboard Reschedule Task' })
-      .filter({ has: main.getByRole('checkbox') })
+      .filter({ has: page.getByRole('checkbox') })
       .filter({
-        has: main
+        has: page
           .getByRole('combobox')
-          .or(main.getByRole('button', { name: /reschedule|move|afternoon|slot|time/i })),
+          .or(page.getByRole('button', { name: /reschedule|move|afternoon|slot|time/i })),
       })
       .last();
     await expect(todoRow).toBeVisible();
@@ -1086,7 +1086,7 @@ test.describe('F3: Today Daily Planner (Tier 2)', () => {
         return main
           .locator('li, [role="listitem"], label, div')
           .filter({ hasText: rowText })
-          .filter({ has: main.getByRole('checkbox') })
+          .filter({ has: page.getByRole('checkbox') })
           .last()
           .getByRole('checkbox')
           .first();
@@ -1944,9 +1944,9 @@ test.describe('F7: Habit Tracker (Tier 2)', () => {
       .locator('article, section, li, div')
       .filter({ hasText: /streak|\b\d+\s*d\b/i })
       .filter({
-        has: main
+        has: page
           .getByRole('checkbox')
-          .or(main.getByRole('button', { name: /check|complete|done|toggle|log|mark/i })),
+          .or(page.getByRole('button', { name: /check|complete|done|toggle|log|mark/i })),
       })
       .last();
     await expect(habitCard).toBeVisible();

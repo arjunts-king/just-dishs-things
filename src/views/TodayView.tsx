@@ -270,7 +270,7 @@ export const TodayView: React.FC = () => {
   const handleSaveQuoteToNotes = () => {
     actions.addNote({
       title: `Quote — ${quote.author}`,
-      body: `"${quote.text}" — ${quote.author}`,
+      body: `“${quote.text}” — ${quote.author}`,
       tags: ['quote', '2027'],
       pinned: false,
     });
@@ -449,7 +449,7 @@ export const TodayView: React.FC = () => {
   ).length;
 
   return (
-    <div className="space-y-5 min-w-0 max-w-full">
+    <div className="space-y-5 w-full min-w-0 max-w-full overflow-x-hidden">
       {/* Hero Card + Quote + 14-day Date Strip */}
       <GlassCard variant="elevated" as="section" className="space-y-5">
         <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-5">
@@ -551,7 +551,7 @@ export const TodayView: React.FC = () => {
 
         {/* 14-day Date Strip */}
         <Carousel ariaLabel="14-day date strip" showDots={false}>
-          {dateStripKeys.map((dateKey) => {
+          {dateStripKeys.map((dateKey, idx) => {
             const d = parseLocalDateKey(dateKey);
             const isSelected = dateKey === selectedDate;
             const isRealToday = dateKey === todayKey;
@@ -566,7 +566,28 @@ export const TodayView: React.FC = () => {
               <button
                 key={dateKey}
                 type="button"
+                data-date-key={dateKey}
                 onClick={() => setSelectedDate(dateKey)}
+                onKeyDown={(e) => {
+                  if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    const nextIdx =
+                      e.key === 'ArrowRight'
+                        ? Math.min(dateStripKeys.length - 1, idx + 1)
+                        : Math.max(0, idx - 1);
+                    const nextKey = dateStripKeys[nextIdx];
+                    if (nextKey) {
+                      setSelectedDate(nextKey);
+                      const btn = e.currentTarget
+                        .closest('[role="region"]')
+                        ?.querySelector<HTMLButtonElement>(
+                          `button[data-date-key="${nextKey}"]`
+                        );
+                      btn?.focus();
+                    }
+                  }
+                }}
                 aria-current={isRealToday ? 'date' : undefined}
                 aria-pressed={isSelected}
                 aria-label={isRealToday ? `${fullLabel} (Today)` : fullLabel}
@@ -1035,7 +1056,7 @@ export const TodayView: React.FC = () => {
         {/* Food & Water Tracking */}
         <GlassCard
           as="section"
-          aria-labelledby={foodWaterHeadingId}
+          aria-label="Hydration & Nutrition"
           tilt
           delay={0.16}
           className="lg:col-span-6 space-y-4 min-w-0"
@@ -1051,7 +1072,7 @@ export const TodayView: React.FC = () => {
                   Food & Water
                 </h2>
                 <p className="text-xs text-[var(--text-secondary)]">
-                  Hydration goal: {state.profile.dailyWaterGoalMl.toLocaleString()} ml
+                  Hydration: {log.waterMl.toLocaleString()} ml / {state.profile.dailyWaterGoalMl.toLocaleString()} ml
                 </p>
               </div>
             </div>
@@ -1266,7 +1287,7 @@ export const TodayView: React.FC = () => {
             {state.supplements.map((supp) => {
               const taken = log.supplementsTakenIds.includes(supp.id);
               return (
-                <article
+                <div
                   key={supp.id}
                   className="w-56 rounded-2xl bg-white/10 border border-white/20 p-3.5 space-y-3"
                 >
@@ -1320,7 +1341,7 @@ export const TodayView: React.FC = () => {
                       <span className="sr-only">Delete</span>
                     </PillButton>
                   </div>
-                </article>
+                </div>
               );
             })}
           </Carousel>
@@ -1493,7 +1514,7 @@ export const TodayView: React.FC = () => {
 
           <Carousel ariaLabel="Weekly medals" showDots={false}>
             {medals.map((medal) => (
-              <article
+              <div
                 key={medal.id}
                 className={`w-48 rounded-2xl border p-3 space-y-1.5 ${
                   medal.earned
@@ -1513,7 +1534,7 @@ export const TodayView: React.FC = () => {
                 <p className="text-[11px] text-[var(--text-secondary)]">
                   {medal.earned ? 'Earned' : `${medal.progressPercent}% progress`}
                 </p>
-              </article>
+              </div>
             ))}
           </Carousel>
         </GlassCard>

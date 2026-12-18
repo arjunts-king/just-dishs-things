@@ -35,7 +35,7 @@ export const CoverflowCarousel: React.FC<CoverflowCarouselProps> = ({
     align: 'center',
     loop: false,
     containScroll: false,
-    duration: reducedMotion ? 0 : 25,
+    duration: reducedMotion ? 0 : 12,
   });
 
   const [selectedIndex, setSelectedIndex] = useState(controlledIndex ?? 0);
@@ -151,6 +151,8 @@ export const CoverflowCarousel: React.FC<CoverflowCarouselProps> = ({
                 >
                   <button
                     type="button"
+                    tabIndex={isCenter ? 0 : -1}
+                    aria-hidden={!isCenter}
                     aria-current={isCenter ? 'true' : undefined}
                     onClick={() => {
                       if (!isCenter) {

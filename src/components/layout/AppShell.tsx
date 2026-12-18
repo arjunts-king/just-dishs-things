@@ -70,8 +70,8 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({
         Skip to content
       </a>
 
-      <div className="mx-auto max-w-[1440px] px-3 sm:px-5 lg:px-6 pt-3 sm:pt-4 flex flex-col md:flex-row gap-4 lg:gap-6">
-        <div className="flex-1 min-w-0 flex flex-col md:order-2">
+      <div className="mx-auto w-full max-w-[1440px] overflow-x-hidden px-3 sm:px-5 lg:px-6 pt-3 sm:pt-4 flex flex-col md:flex-row gap-4 lg:gap-6">
+        <div className="w-full flex-1 min-w-0 flex flex-col md:order-2">
           {/* Compact mobile header — omitted when desktop viewport is active so hidden 2027 never precedes visible desktop content */}
           {!isDesktop && (
             <header className="flex md:hidden items-center justify-between gap-3 mb-3 px-1">
@@ -92,7 +92,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({
 
           <main
             id="main-content"
-            className="flex-1 min-w-0 pb-24 md:pb-8"
+            className="flex-1 w-full max-w-full min-w-0 overflow-x-hidden pb-24 md:pb-8"
           >
             {children}
           </main>

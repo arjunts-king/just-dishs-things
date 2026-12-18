@@ -235,7 +235,7 @@ export const MeView: React.FC = () => {
                   htmlFor={waterInputId}
                   className="block text-xs font-bold uppercase tracking-wider text-white/90 mb-1.5"
                 >
-                  Water Goal (ml)
+                  Daily Water Goal (ml)
                 </label>
                 <input
                   id={waterInputId}
@@ -253,7 +253,7 @@ export const MeView: React.FC = () => {
                   htmlFor={stepsInputId}
                   className="block text-xs font-bold uppercase tracking-wider text-white/90 mb-1.5"
                 >
-                  Steps Goal
+                  Daily Steps Goal
                 </label>
                 <input
                   id={stepsInputId}
@@ -271,7 +271,7 @@ export const MeView: React.FC = () => {
                   htmlFor={readingInputId}
                   className="block text-xs font-bold uppercase tracking-wider text-white/90 mb-1.5"
                 >
-                  Reading Goal (pages)
+                  Daily Reading Goal (pages)
                 </label>
                 <input
                   id={readingInputId}
@@ -420,6 +420,12 @@ export const MeView: React.FC = () => {
                 Reset to Defaults
               </PillButton>
             </div>
+
+            {importStatus && !importOpen && (
+              <p role="alert" className="text-xs font-bold text-rose-200">
+                {importStatus}
+              </p>
+            )}
           </GlassCard>
         </div>
       </div>

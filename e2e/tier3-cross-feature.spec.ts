@@ -401,7 +401,7 @@ async function createHabitItem(
   await expect(saveBtn).toBeVisible();
   await saveBtn.click();
 
-  await expect(main.getByText(name)).toBeVisible();
+  await expect(main.getByText(name).first()).toBeVisible();
 }
 
 async function createNoteItem(
@@ -789,10 +789,10 @@ test.describe('Tier 3: Cross-Feature Pairwise Interactions', () => {
       .locator('li, [role="listitem"], article, section, div')
       .filter({ hasText: goalTitle })
       .filter({
-        has: goalsMain
+        has: page
           .getByRole('checkbox')
-          .or(goalsMain.getByRole('button', { name: /complete|done|toggle|check|link/i }))
-          .or(goalsMain.getByRole('combobox')),
+          .or(page.getByRole('button', { name: /complete|done|toggle|check|link/i }))
+          .or(page.getByRole('combobox')),
       })
       .last();
     await expect(goalCard).toBeVisible();
@@ -841,9 +841,9 @@ test.describe('Tier 3: Cross-Feature Pairwise Interactions', () => {
       .locator('li, [role="listitem"], article, section, div')
       .filter({ hasText: habitName })
       .filter({
-        has: habitsMain
+        has: page
           .getByRole('checkbox')
-          .or(habitsMain.getByRole('button', { name: /check|complete|done|log/i })),
+          .or(page.getByRole('button', { name: /check|complete|done|log/i })),
       })
       .last();
     const checkBtn = habitCard
@@ -871,9 +871,9 @@ test.describe('Tier 3: Cross-Feature Pairwise Interactions', () => {
       .locator('li, [role="listitem"], article, section, div')
       .filter({ hasText: goalTitle })
       .filter({
-        has: goalsAfterMain
+        has: page
           .getByRole('checkbox')
-          .or(goalsAfterMain.getByRole('button', { name: /complete|done|toggle|check/i })),
+          .or(page.getByRole('button', { name: /complete|done|toggle|check/i })),
       })
       .last();
     await expect(goalCardAfter).toBeVisible();
@@ -1306,9 +1306,9 @@ test.describe('Tier 3: Cross-Feature Pairwise Interactions', () => {
       .locator('li, [role="listitem"], article, div')
       .filter({ hasText: todoTitle })
       .filter({
-        has: main
+        has: page
           .getByRole('checkbox')
-          .or(main.getByRole('button', { name: /complete|toggle|done|check/i })),
+          .or(page.getByRole('button', { name: /complete|toggle|done|check/i })),
       })
       .last();
     const todoCheck = todoRow
