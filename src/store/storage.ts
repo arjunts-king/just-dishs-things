@@ -7,7 +7,7 @@ import type {
 } from '../types/planner';
 import { createSeedState } from './seed';
 
-export const STORAGE_KEY = 'bloom_planner_2027_v1';
+export const STORAGE_KEY = 'just_dishs_things_2027_v1';
 
 const VALID_THEMES: ThemeId[] = ['magenta-bloom', 'velvet-plum', 'rose-quartz'];
 const VALID_SLEEP_QUALITIES: SleepQuality[] = ['poor', 'fair', 'good', 'great'];
