@@ -101,7 +101,7 @@ export const DotMatrixNumber: React.FC<DotMatrixNumberProps> = ({
   value,
   unit,
   size = 'lg',
-  color = '#FFFFFF',
+  color = 'var(--text-primary)',
   glow = true,
   animate = true,
   ariaLabel,

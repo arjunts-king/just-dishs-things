@@ -27,7 +27,7 @@ import {
   LIFE_AREA_ORDER,
 } from '../store/selectors';
 import type { HabitItem, LifeAreaId } from '../types/planner';
-import { toLocalDateKey } from '../utils/date';
+import { addDaysKey, toLocalDateKey } from '../utils/date';
 
 const HABIT_ICONS = ['💧', '🩰', '📖', '🍓', '✨', '🌿', '🧘', '🏃'] as const;
 
@@ -263,53 +263,100 @@ export const HabitsView: React.FC = () => {
     ? Math.min(100, Math.round(habitOfWeek.rate * 100))
     : 0;
 
+  const bestOverallStreak = useMemo(() => {
+    if (state.habits.length === 0) return 0;
+    return state.habits.reduce(
+      (max, h) => Math.max(max, getHabitStreak(h, todayKey)),
+      0
+    );
+  }, [state.habits, todayKey]);
+
+  const getHabit30DayStats = (habit: HabitItem) => {
+    const doneSet = new Set(habit.completedDates);
+    let count30 = 0;
+    for (let i = 0; i < 30; i += 1) {
+      const key = addDaysKey(todayKey, -i);
+      if (doneSet.has(key)) count30 += 1;
+    }
+    const percent30 = Math.round((count30 / 30) * 100);
+    return { count30, percent30 };
+  };
+
   return (
     <div className="space-y-5 min-w-0 max-w-full overflow-x-hidden">
-      {/* Header + Habit of the Week Spotlight */}
+      {/* Airy Centered Hero + 3 Stat Pills + Pastel CTA */}
       <GlassCard
         variant="elevated"
         as="section"
         aria-labelledby={heroHeadingId}
-        className="space-y-5"
+        className="space-y-6 text-center"
       >
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-3 min-w-0">
-            <HabitsIcon size={36} className="shrink-0" />
-            <div className="min-w-0">
-              <h1
-                id={heroHeadingId}
-                className="font-[var(--font-display)] text-2xl sm:text-3xl font-extrabold tracking-tight text-white"
-              >
-                Habits
-              </h1>
-              <p className="text-xs sm:text-sm font-semibold text-white/90">
-                {completedTodayCount} of {state.habits.length} completed today ·
-                Just Dish&apos;s Things
-              </p>
+        <div className="mx-auto max-w-xl space-y-2">
+          <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-[var(--accent-berry)]">
+            Build habits. Keep streaks. Feel unstoppable.
+          </p>
+          <div className="flex items-center justify-center gap-2.5">
+            <HabitsIcon size={34} className="shrink-0" />
+            <h1
+              id={heroHeadingId}
+              className="font-[var(--font-display)] text-2xl sm:text-3xl font-extrabold tracking-tight"
+            >
+              Habits
+            </h1>
+          </div>
+          <p className="text-sm font-semibold text-[var(--text-secondary)]">
+            Track your daily habits and watch your streaks grow 🔥
+          </p>
+        </div>
+
+        {/* 3 Stat Pills */}
+        <div className="mx-auto grid max-w-xl grid-cols-3 gap-3">
+          <div className="rounded-2xl bg-white/90 border border-pink-100 px-3 py-3 shadow-sm">
+            <div className="text-lg sm:text-xl font-extrabold text-[#DB2777] tabular-nums">
+              {completedTodayCount}/{state.habits.length}
+            </div>
+            <div className="text-[11px] sm:text-xs font-bold text-[var(--text-secondary)]">
+              Completed Today
             </div>
           </div>
-
-          <div className="flex flex-wrap items-center gap-2">
-            <PillButton
-              variant="glass"
-              size="md"
-              onClick={() => setActiveSection('goals')}
-            >
-              Link to 2027 Goals
-            </PillButton>
-            <PillButton
-              variant="solid-white"
-              size="md"
-              onClick={openAddModal}
-              icon={<Plus className="w-4 h-4" aria-hidden="true" />}
-            >
-              Add Habit
-            </PillButton>
+          <div className="rounded-2xl bg-white/90 border border-indigo-100 px-3 py-3 shadow-sm">
+            <div className="text-lg sm:text-xl font-extrabold text-[#6366F1] tabular-nums">
+              {bestOverallStreak}
+            </div>
+            <div className="text-[11px] sm:text-xs font-bold text-[var(--text-secondary)]">
+              Best Streak
+            </div>
+          </div>
+          <div className="rounded-2xl bg-white/90 border border-emerald-100 px-3 py-3 shadow-sm">
+            <div className="text-lg sm:text-xl font-extrabold text-[#10B981] tabular-nums">
+              {state.habits.length}
+            </div>
+            <div className="text-[11px] sm:text-xs font-bold text-[var(--text-secondary)]">
+              Active Habits
+            </div>
           </div>
         </div>
 
+        <div className="flex flex-wrap items-center justify-center gap-2.5">
+          <PillButton
+            variant="solid-white"
+            size="lg"
+            onClick={openAddModal}
+            icon={<Plus className="w-4 h-4" aria-hidden="true" />}
+          >
+            Start a habit
+          </PillButton>
+          <PillButton
+            variant="glass"
+            size="md"
+            onClick={() => setActiveSection('goals')}
+          >
+            Link to 2027 Goals
+          </PillButton>
+        </div>
+
         {/* Habit of the Week Spotlight */}
-        <div className="rounded-2xl bg-white/10 border border-white/20 p-4 sm:p-5">
+        <div className="rounded-2xl bg-white/10 border border-white/20 p-4 sm:p-5 text-left">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="space-y-1.5 min-w-0 flex-1">
               <div className="inline-flex items-center gap-1.5 rounded-full bg-white/15 border border-white/25 px-3 py-1 text-xs font-bold uppercase tracking-wider text-white">
@@ -415,6 +462,7 @@ export const HabitsView: React.FC = () => {
             {state.habits.map((habit) => {
               const isDoneToday = habit.completedDates.includes(todayKey);
               const streak = getHabitStreak(habit, todayKey);
+              const { percent30 } = getHabit30DayStats(habit);
               const areaMeta = habit.lifeArea
                 ? LIFE_AREA_META[habit.lifeArea]
                 : null;
@@ -422,66 +470,108 @@ export const HabitsView: React.FC = () => {
               return (
                 <article
                   key={habit.id}
-                  className="relative h-full rounded-2xl bg-white/10 border border-white/20 p-4 flex flex-col justify-between gap-3 min-w-0 max-w-full"
+                  className="relative h-full rounded-2xl bg-white/90 border border-white p-4 pt-5 flex flex-col justify-between gap-3.5 min-w-0 max-w-full shadow-sm overflow-hidden"
                 >
+                  <div
+                    className="absolute inset-x-0 top-0 h-1.5"
+                    style={{ backgroundColor: habit.color }}
+                    aria-hidden="true"
+                  />
                   <SparklesBurst triggerKey={burstKeys[habit.id] ?? 0} />
 
-                  <div className="space-y-2.5 min-w-0">
-                    <div className="flex items-start justify-between gap-2">
-                      <span
-                        className="w-10 h-10 rounded-2xl flex items-center justify-center text-xl shrink-0 border border-white/25"
-                        style={{ backgroundColor: `${habit.color}33` }}
-                        aria-hidden="true"
-                      >
-                        {habit.icon}
-                      </span>
-
-                      <span
-                        className="inline-flex items-center gap-1 rounded-full bg-white/12 border border-white/20 px-2.5 py-1 text-xs font-extrabold text-white shrink-0 tabular-nums"
-                        style={{ borderColor: `${habit.color}66` }}
-                      >
-                        <Flame
-                          className="w-3.5 h-3.5"
-                          style={{ color: habit.color }}
-                          aria-hidden="true"
-                        />
-                        {streak}d streak
-                      </span>
+                  <div className="flex items-start justify-between gap-2 min-w-0">
+                    <div className="min-w-0 space-y-1">
+                      <h3 className="font-[var(--font-display)] text-base font-extrabold break-words [overflow-wrap:anywhere]">
+                        <span aria-hidden="true" className="mr-1.5">
+                          {habit.icon}
+                        </span>
+                        {habit.title}
+                      </h3>
+                      <div className="flex flex-wrap items-center gap-1.5 text-xs font-semibold text-[var(--text-secondary)]">
+                        <span>Target {habit.targetDaysPerWeek}d/wk</span>
+                        {areaMeta && (
+                          <span className="rounded-full bg-purple-100/70 px-2 py-0.5 text-[11px] font-bold">
+                            {areaMeta.label}
+                          </span>
+                        )}
+                      </div>
                     </div>
 
-                    <h3 className="font-[var(--font-display)] text-base font-extrabold text-white break-words [overflow-wrap:anywhere]">
-                      {habit.title}
-                    </h3>
-
-                    <div className="flex flex-wrap items-center gap-1.5 text-xs font-semibold text-white/90">
-                      <span
-                        className="inline-block w-2.5 h-2.5 rounded-full shrink-0"
-                        style={{ backgroundColor: habit.color }}
+                    <span
+                      className="inline-flex flex-col items-center justify-center w-11 h-11 rounded-full shrink-0 border font-extrabold tabular-nums text-xs"
+                      style={{
+                        backgroundColor: `${habit.color}22`,
+                        borderColor: `${habit.color}55`,
+                      }}
+                      aria-label={`${streak}d streak`}
+                    >
+                      <Flame
+                        className="w-3.5 h-3.5"
+                        style={{ color: habit.color }}
                         aria-hidden="true"
                       />
-                      <span>Target {habit.targetDaysPerWeek}d/wk</span>
-                      {areaMeta && (
-                        <span className="rounded-full bg-white/12 px-2 py-0.5 text-[11px] font-bold text-white">
-                          {areaMeta.label}
+                      <span>{streak}</span>
+                    </span>
+                  </div>
+
+                  {/* 30-day ring + Today Emerald Check */}
+                  <div className="flex items-center justify-between gap-3 py-1">
+                    <ProgressRing
+                      value={percent30}
+                      size={64}
+                      strokeWidth={6}
+                      color={habit.color}
+                      ariaLabel={`${habit.title} ${percent30}% in last 30 days`}
+                      label={
+                        <span className="flex flex-col items-center leading-none">
+                          <span className="text-xs font-extrabold tabular-nums">
+                            {percent30}%
+                          </span>
+                          <span className="text-[9px] font-semibold text-[var(--text-muted)]">
+                            30 days
+                          </span>
                         </span>
-                      )}
+                      }
+                    />
+
+                    <div className="flex flex-col items-center gap-1">
+                      <span className="text-[11px] font-bold text-[var(--text-secondary)]">
+                        Today
+                      </span>
+                      <button
+                        type="button"
+                        aria-pressed={isDoneToday}
+                        aria-label={`Mark ${habit.title} complete`}
+                        data-keep-white={isDoneToday ? 'true' : undefined}
+                        onClick={() => handleToggleToday(habit)}
+                        className={`w-12 h-12 rounded-2xl inline-flex items-center justify-center transition cursor-pointer shadow-sm ${
+                          isDoneToday
+                            ? 'bg-gradient-to-br from-[#34D399] to-[#10B981] text-white shadow-[0_8px_18px_-4px_rgba(16,185,129,0.45)]'
+                            : 'bg-purple-50 border border-purple-200 hover:bg-emerald-50'
+                        }`}
+                      >
+                        <Check className="w-5 h-5 shrink-0" aria-hidden="true" />
+                      </button>
                     </div>
                   </div>
 
-                  <div className="space-y-2 pt-1">
+                  <div className="flex items-center justify-between text-xs font-semibold text-[var(--text-secondary)] border-t border-purple-100 pt-2.5">
+                    <span className="inline-flex items-center gap-1">
+                      <Flame className="w-3.5 h-3.5 text-orange-400" aria-hidden="true" />
+                      Streak: <strong className="text-[var(--text-primary)]">{streak}d</strong>
+                    </span>
+                    <span>
+                      Last 30 Days: <strong className="text-[var(--text-primary)]">{percent30}%</strong>
+                    </span>
+                  </div>
+
+                  <div className="space-y-2">
                     <button
                       type="button"
-                      aria-pressed={isDoneToday}
-                      aria-label={`Mark ${habit.title} complete`}
-                      onClick={() => handleToggleToday(habit)}
-                      className={`w-full min-h-[44px] rounded-full px-4 py-2 text-sm font-bold inline-flex items-center justify-center gap-2 transition cursor-pointer ${
-                        isDoneToday
-                          ? 'bg-[var(--pill-active-bg)] text-[var(--pill-active-text)] shadow-[var(--pill-active-shadow)]'
-                          : 'bg-white/12 text-white border border-white/25 hover:bg-white/20'
-                      }`}
+                      onClick={() => setSelectedHeatmapHabitId(habit.id)}
+                      className="w-full min-h-[38px] rounded-full bg-purple-50/90 border border-purple-100 px-3 py-1.5 text-xs font-bold hover:bg-purple-100/80 transition cursor-pointer"
                     >
-                      <Check className="w-4 h-4 shrink-0" aria-hidden="true" />
-                      <span>{isDoneToday ? 'Done today' : 'Mark complete'}</span>
+                      View Details
                     </button>
 
                     <div className="flex items-center gap-2">
@@ -489,7 +579,7 @@ export const HabitsView: React.FC = () => {
                         type="button"
                         onClick={() => openEditModal(habit)}
                         aria-label={`Edit ${habit.title}`}
-                        className="flex-1 min-h-[44px] rounded-full bg-white/10 border border-white/20 px-3 py-1.5 text-xs font-bold text-white hover:bg-white/20 inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                        className="flex-1 min-h-[40px] rounded-full bg-white border border-purple-200/80 px-3 py-1.5 text-xs font-bold hover:bg-purple-50 inline-flex items-center justify-center gap-1.5 cursor-pointer"
                       >
                         <Pencil className="w-3.5 h-3.5" aria-hidden="true" />
                         <span>Edit</span>
@@ -498,7 +588,7 @@ export const HabitsView: React.FC = () => {
                         type="button"
                         onClick={() => actions.deleteHabit(habit.id)}
                         aria-label={`Delete ${habit.title}`}
-                        className="flex-1 min-h-[44px] rounded-full bg-white/10 border border-white/20 px-3 py-1.5 text-xs font-bold text-white hover:bg-rose-500/35 inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                        className="flex-1 min-h-[40px] rounded-full bg-white border border-rose-200/80 px-3 py-1.5 text-xs font-bold hover:bg-rose-50 inline-flex items-center justify-center gap-1.5 cursor-pointer"
                       >
                         <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                         <span>Delete</span>

@@ -61,6 +61,18 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({
           className="absolute bottom-[-80px] right-[-60px] h-[440px] w-[440px] rounded-full blur-3xl"
           style={{ background: 'var(--glow-2)' }}
         />
+        <div
+          className="absolute top-[18%] left-[8%] h-3 w-3 rounded-full bg-[#FDE047]/45"
+        />
+        <div
+          className="absolute top-[14%] right-[26%] h-2.5 w-2.5 rounded-full bg-[#93C5FD]/55"
+        />
+        <div
+          className="absolute bottom-[20%] left-[22%] h-2 w-2 rounded-full bg-[#F9A8D4]/55"
+        />
+        <div
+          className="absolute bottom-[14%] right-[14%] h-3 w-3 rounded-full bg-[#C4B5FD]/50"
+        />
       </div>
 
       <a

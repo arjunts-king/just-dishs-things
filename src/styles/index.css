@@ -31,7 +31,7 @@
   }
 
   :focus-visible {
-    outline: 2px solid #FFFFFF;
+    outline: 2px solid var(--accent-berry);
     outline-offset: 2px;
     box-shadow: 0 0 0 5px var(--focus-ring-glow);
   }
@@ -44,6 +44,7 @@
   border-radius: 24px;
   border: 1px solid var(--glass-border);
   box-shadow: var(--glass-specular), var(--glass-shadow);
+  color: var(--text-primary);
 }
 
 .bloom-glass-elevated {
@@ -51,8 +52,9 @@
   backdrop-filter: blur(26px) saturate(150%);
   -webkit-backdrop-filter: blur(26px) saturate(150%);
   border-radius: 28px;
-  border: 1px solid var(--glass-border-strong);
+  border: 1px solid var(--glass-border);
   box-shadow: var(--glass-specular), var(--glass-shadow);
+  color: var(--text-primary);
 }
 
 .bloom-glass-subtle {
@@ -62,6 +64,86 @@
   border-radius: 20px;
   border: 1px solid var(--glass-border);
   box-shadow: var(--glass-specular);
+  color: var(--text-primary);
+}
+
+/* Harmonize existing utility classes across all views with the airy pastel theme */
+.bloom-glass .text-white,
+.bloom-glass-elevated .text-white,
+.bloom-glass-subtle .text-white,
+header .text-white,
+nav .text-white,
+[role="dialog"] .text-white {
+  color: var(--text-primary);
+}
+
+.bloom-glass .text-white\/90,
+.bloom-glass .text-white\/85,
+.bloom-glass .text-white\/80,
+.bloom-glass .text-white\/70,
+.bloom-glass .text-white\/65,
+.bloom-glass-elevated .text-white\/90,
+.bloom-glass-elevated .text-white\/85,
+.bloom-glass-elevated .text-white\/80,
+.bloom-glass-elevated .text-white\/70,
+.bloom-glass-elevated .text-white\/65,
+.bloom-glass-subtle .text-white\/90,
+.bloom-glass-subtle .text-white\/85,
+.bloom-glass-subtle .text-white\/80,
+header .text-white\/85,
+[role="dialog"] .text-white\/90,
+[role="dialog"] .text-white\/80 {
+  color: var(--text-secondary);
+}
+
+.bloom-glass .text-\[\#FCE7F3\],
+.bloom-glass-elevated .text-\[\#FCE7F3\],
+.bloom-glass-subtle .text-\[\#FCE7F3\],
+header .text-\[\#FCE7F3\] {
+  color: var(--accent-berry);
+}
+
+.bloom-glass .bg-white\/10,
+.bloom-glass .bg-white\/8,
+.bloom-glass .bg-white\/12,
+.bloom-glass .bg-white\/15,
+.bloom-glass .bg-white\/16,
+.bloom-glass-elevated .bg-white\/10,
+.bloom-glass-elevated .bg-white\/8,
+.bloom-glass-elevated .bg-white\/12,
+.bloom-glass-elevated .bg-white\/15,
+.bloom-glass-elevated .bg-white\/16,
+[role="dialog"] .bg-white\/12 {
+  background-color: rgba(244, 114, 182, 0.08);
+}
+
+.bloom-glass .border-white\/20,
+.bloom-glass .border-white\/15,
+.bloom-glass .border-white\/25,
+.bloom-glass .border-white\/30,
+.bloom-glass-elevated .border-white\/20,
+.bloom-glass-elevated .border-white\/15,
+.bloom-glass-elevated .border-white\/25,
+.bloom-glass-elevated .border-white\/30,
+[role="dialog"] .border-white\/25 {
+  border-color: rgba(168, 85, 247, 0.20);
+}
+
+/* Preserve white text inside solid colored badges/buttons */
+[data-keep-white="true"],
+[data-keep-white="true"] * {
+  color: #FFFFFF !important;
+}
+
+.bloom-glass input::placeholder,
+.bloom-glass textarea::placeholder,
+.bloom-glass-elevated input::placeholder,
+.bloom-glass-elevated textarea::placeholder,
+.bloom-glass-subtle input::placeholder,
+.bloom-glass-subtle textarea::placeholder,
+[role="dialog"] input::placeholder,
+[role="dialog"] textarea::placeholder {
+  color: rgba(74, 42, 92, 0.50);
 }
 
 @media (prefers-reduced-motion: reduce) {

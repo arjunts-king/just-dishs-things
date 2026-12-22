@@ -23,15 +23,15 @@ const VARIANT_CLASSES: Record<
   string
 > = {
   glass:
-    'bg-[var(--glass-bg)] text-white border border-[var(--glass-border)] hover:border-[var(--glass-border-strong)] hover:bg-white/15',
+    'bg-white/80 text-[var(--text-primary)] border border-purple-200/80 hover:border-purple-300 hover:bg-white shadow-sm',
   'solid-white':
-    'bg-[var(--pill-active-bg)] text-[var(--pill-active-text)] border border-white shadow-[var(--pill-active-shadow)] font-bold',
+    'bg-gradient-to-r from-[#FCE7F3] via-[#EDE9FE] to-[#DBEAFE] text-[var(--pill-active-text)] border border-white shadow-[var(--pill-active-shadow)] font-bold',
   subtle:
-    'bg-[var(--glass-bg-subtle)] text-white border border-[var(--glass-border)] hover:bg-white/20',
+    'bg-white/65 text-[var(--text-primary)] border border-purple-200/60 hover:bg-white/90',
   accent:
-    'bg-[var(--accent-pink)] text-[#3D0724] border border-white/40 font-bold hover:brightness-105 shadow-[0_8px_20px_-4px_rgba(255,122,184,0.45)]',
+    'bg-gradient-to-r from-[#F472B6] to-[#A78BFA] text-white border border-white/60 font-bold hover:brightness-105 shadow-[0_8px_20px_-4px_rgba(244,114,182,0.38)]',
   ghost:
-    'bg-transparent text-white/90 border border-transparent hover:bg-white/12 hover:text-white',
+    'bg-transparent text-[var(--text-secondary)] border border-transparent hover:bg-purple-100/60 hover:text-[var(--text-primary)]',
 };
 
 export const PillButton: React.FC<PillButtonProps> = ({
@@ -70,7 +70,7 @@ export const PillButton: React.FC<PillButtonProps> = ({
           className={`ml-0.5 rounded-full px-2 py-0.5 text-[11px] font-bold leading-none ${
             effectiveVariant === 'solid-white'
               ? 'bg-[#5A0E31]/12 text-[var(--pill-active-text)]'
-              : 'bg-white/20 text-white'
+              : 'bg-purple-100/80 text-[var(--text-primary)]'
           }`}
         >
           {badge}
