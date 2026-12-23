@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { GeniePachuu, type GenieMood } from '../genie/GeniePachuu';
 import { usePrefersReducedMotion } from '../ui/usePrefersReducedMotion';
+import { CartoonGalaxyBackdrop } from './CartoonGalaxyBackdrop';
 
 export interface GalaxyIntroProps {
   onComplete: () => void;
@@ -449,37 +450,8 @@ export const GalaxyIntro: React.FC<GalaxyIntroProps> = ({ onComplete }) => {
       aria-label="Welcome to Just Dish's Things"
       className="fixed inset-0 z-50 overflow-hidden select-none flex flex-col items-center justify-center px-4 bg-[#070616]"
     >
-      {/* Real photorealistic Milky Way galaxy image with slow cosmic drift & warp zoom */}
-      <motion.img
-        src={`${import.meta.env.BASE_URL}galaxy-bg.jpg`}
-        alt=""
-        aria-hidden="true"
-        initial={reducedMotion ? { scale: 1.04 } : { scale: 1.02, opacity: 0.75 }}
-        animate={
-          warping && !reducedMotion
-            ? { scale: 2.15, opacity: 1 }
-            : reducedMotion
-            ? { scale: 1.04, opacity: 1 }
-            : { scale: [1.02, 1.11], opacity: 1 }
-        }
-        transition={
-          warping && !reducedMotion
-            ? { duration: 1.1, ease: [0.22, 1, 0.36, 1] }
-            : reducedMotion
-            ? { duration: 0.3 }
-            : {
-                scale: { duration: 14, repeat: Infinity, repeatType: 'reverse', ease: 'easeInOut' },
-                opacity: { duration: 0.8 },
-              }
-        }
-        className="absolute inset-0 w-full h-full object-cover pointer-events-none"
-      />
-
-      {/* Soft plum-pink atmospheric vignette for contrast & Dream Planner harmony */}
-      <div
-        aria-hidden="true"
-        className="absolute inset-0 pointer-events-none bg-[radial-gradient(circle_at_center,rgba(25,14,54,0.28)_0%,rgba(12,8,28,0.68)_75%,rgba(7,6,22,0.85)_100%)]"
-      />
+      {/* Stylized cartoonish galaxy backdrop with nebula swirls, ringed planet & crescent moon */}
+      <CartoonGalaxyBackdrop warping={warping} reducedMotion={reducedMotion} />
 
       <canvas
         ref={canvasRef}
