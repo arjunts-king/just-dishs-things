@@ -208,37 +208,32 @@ export const GalaxyIntro: React.FC<GalaxyIntroProps> = ({ onComplete }) => {
     let swirlSpawned = false;
 
     const drawBackdrop = () => {
-      const bg = ctx.createLinearGradient(0, 0, width * 0.75, height);
-      bg.addColorStop(0, '#09081E');
-      bg.addColorStop(0.5, '#190E36');
-      bg.addColorStop(1, '#310F3D');
-      ctx.fillStyle = bg;
-      ctx.fillRect(0, 0, width, height);
-
+      // Transparent canvas so the real Milky Way astrophotography image shines through,
+      // accented with subtle additive pink/lavender nebula glows
       const neb1 = ctx.createRadialGradient(
-        width * 0.25,
-        height * 0.28,
+        width * 0.28,
+        height * 0.3,
         10,
-        width * 0.25,
-        height * 0.28,
-        Math.max(width, height) * 0.5
+        width * 0.28,
+        height * 0.3,
+        Math.max(width, height) * 0.48
       );
-      neb1.addColorStop(0, 'rgba(244, 114, 182, 0.25)');
-      neb1.addColorStop(0.55, 'rgba(192, 132, 252, 0.11)');
+      neb1.addColorStop(0, 'rgba(244, 114, 182, 0.18)');
+      neb1.addColorStop(0.55, 'rgba(192, 132, 252, 0.08)');
       neb1.addColorStop(1, 'rgba(0, 0, 0, 0)');
       ctx.fillStyle = neb1;
       ctx.fillRect(0, 0, width, height);
 
       const neb2 = ctx.createRadialGradient(
-        width * 0.76,
-        height * 0.7,
+        width * 0.74,
+        height * 0.68,
         10,
-        width * 0.76,
-        height * 0.7,
-        Math.max(width, height) * 0.48
+        width * 0.74,
+        height * 0.68,
+        Math.max(width, height) * 0.46
       );
-      neb2.addColorStop(0, 'rgba(167, 139, 250, 0.24)');
-      neb2.addColorStop(0.5, 'rgba(244, 114, 182, 0.10)');
+      neb2.addColorStop(0, 'rgba(167, 139, 250, 0.16)');
+      neb2.addColorStop(0.5, 'rgba(244, 114, 182, 0.07)');
       neb2.addColorStop(1, 'rgba(0, 0, 0, 0)');
       ctx.fillStyle = neb2;
       ctx.fillRect(0, 0, width, height);
@@ -277,21 +272,24 @@ export const GalaxyIntro: React.FC<GalaxyIntroProps> = ({ onComplete }) => {
       const cx = width / 2;
       const cy = height / 2;
 
-      // 3-layer twinkling stars / warp streaks
-      const layerSpeeds = [6, 14, 24];
-      for (const s of stars) {
+      // 3-layer twinkling stars with additive glow & 4-point diffraction spikes on bright stars
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      const layerSpeeds = [5, 12, 22];
+      for (let i = 0; i < stars.length; i += 1) {
+        const s = stars[i];
         if (isWarp) {
           const dx = s.x - cx;
           const dy = s.y - cy;
           const dist = Math.hypot(dx, dy) || 1;
-          const speed = (240 + warpT * 1950) * (1 + s.layer * 0.45);
+          const speed = (260 + warpT * 2100) * (1 + s.layer * 0.45);
           s.x += (dx / dist) * speed * dt;
           s.y += (dy / dist) * speed * dt;
-          const streakLen = 14 + warpT * 115 * (1 + s.layer * 0.35);
+          const streakLen = 16 + warpT * 130 * (1 + s.layer * 0.35);
 
           ctx.strokeStyle = s.color;
           ctx.lineWidth = s.r * (1 + warpT * 0.9);
-          ctx.globalAlpha = Math.min(1, 0.55 + warpT * 0.45);
+          ctx.globalAlpha = Math.min(1, 0.6 + warpT * 0.4);
           ctx.beginPath();
           ctx.moveTo(s.x, s.y);
           ctx.lineTo(
@@ -306,14 +304,30 @@ export const GalaxyIntro: React.FC<GalaxyIntroProps> = ({ onComplete }) => {
           if (s.y > height + 4) s.y = -4;
 
           const twinkle =
-            0.55 + 0.45 * Math.sin(elapsedSec * s.twinkleSpeed + s.phase);
-          ctx.globalAlpha = Math.min(1, s.baseAlpha * twinkle);
+            0.5 + 0.5 * Math.sin(elapsedSec * s.twinkleSpeed + s.phase);
+          const alpha = Math.min(1, s.baseAlpha * twinkle);
+          ctx.globalAlpha = alpha;
           ctx.fillStyle = s.color;
           ctx.beginPath();
           ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
           ctx.fill();
+
+          // Subtle 4-point telescope diffraction spikes on bright foreground stars
+          if (s.layer === 2 && i % 5 === 0 && twinkle > 0.72) {
+            const spike = s.r * 4.5 * twinkle;
+            ctx.strokeStyle = s.color;
+            ctx.lineWidth = 0.7;
+            ctx.globalAlpha = alpha * 0.55;
+            ctx.beginPath();
+            ctx.moveTo(s.x - spike, s.y);
+            ctx.lineTo(s.x + spike, s.y);
+            ctx.moveTo(s.x, s.y - spike);
+            ctx.lineTo(s.x, s.y + spike);
+            ctx.stroke();
+          }
         }
       }
+      ctx.restore();
       ctx.globalAlpha = 1;
 
       // Shooting star flying from upper-left to center (0.25s -> 1.15s), then bursting into the lamp
@@ -433,8 +447,40 @@ export const GalaxyIntro: React.FC<GalaxyIntroProps> = ({ onComplete }) => {
       data-intro="galaxy"
       role="region"
       aria-label="Welcome to Just Dish's Things"
-      className="fixed inset-0 z-50 overflow-hidden select-none flex flex-col items-center justify-center px-4"
+      className="fixed inset-0 z-50 overflow-hidden select-none flex flex-col items-center justify-center px-4 bg-[#070616]"
     >
+      {/* Real photorealistic Milky Way galaxy image with slow cosmic drift & warp zoom */}
+      <motion.img
+        src={`${import.meta.env.BASE_URL}galaxy-bg.jpg`}
+        alt=""
+        aria-hidden="true"
+        initial={reducedMotion ? { scale: 1.04 } : { scale: 1.02, opacity: 0.75 }}
+        animate={
+          warping && !reducedMotion
+            ? { scale: 2.15, opacity: 1 }
+            : reducedMotion
+            ? { scale: 1.04, opacity: 1 }
+            : { scale: [1.02, 1.11], opacity: 1 }
+        }
+        transition={
+          warping && !reducedMotion
+            ? { duration: 1.1, ease: [0.22, 1, 0.36, 1] }
+            : reducedMotion
+            ? { duration: 0.3 }
+            : {
+                scale: { duration: 14, repeat: Infinity, repeatType: 'reverse', ease: 'easeInOut' },
+                opacity: { duration: 0.8 },
+              }
+        }
+        className="absolute inset-0 w-full h-full object-cover pointer-events-none"
+      />
+
+      {/* Soft plum-pink atmospheric vignette for contrast & Dream Planner harmony */}
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 pointer-events-none bg-[radial-gradient(circle_at_center,rgba(25,14,54,0.28)_0%,rgba(12,8,28,0.68)_75%,rgba(7,6,22,0.85)_100%)]"
+      />
+
       <canvas
         ref={canvasRef}
         aria-hidden="true"
