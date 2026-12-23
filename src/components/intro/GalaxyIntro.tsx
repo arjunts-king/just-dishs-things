@@ -118,7 +118,8 @@ export const GalaxyIntro: React.FC<GalaxyIntroProps> = ({ onComplete }) => {
     }, 1150);
   };
 
-  // ~5-second choreographed intro timeline
+  // ~5-second choreographed intro timeline:
+  // 0.25s-1.15s: shooting star streaks to center -> morphs into golden lamp (1.15s) -> Genie pops up (1.55s)
   useEffect(() => {
     if (reducedMotion) {
       setShowLamp(true);
@@ -129,17 +130,17 @@ export const GalaxyIntro: React.FC<GalaxyIntroProps> = ({ onComplete }) => {
       return;
     }
 
-    const tLamp = window.setTimeout(() => setShowLamp(true), 400);
+    const tLamp = window.setTimeout(() => setShowLamp(true), 1150);
     const tGenie = window.setTimeout(() => {
       setShowGenie(true);
       setGenieMood('wave');
-    }, 1200);
-    const tLine1 = window.setTimeout(() => setVisibleLinesCount(1), 2050);
-    const tLine2 = window.setTimeout(() => setVisibleLinesCount(2), 2750);
-    const tLine3 = window.setTimeout(() => setVisibleLinesCount(3), 3450);
+    }, 1550);
+    const tLine1 = window.setTimeout(() => setVisibleLinesCount(1), 2250);
+    const tLine2 = window.setTimeout(() => setVisibleLinesCount(2), 2950);
+    const tLine3 = window.setTimeout(() => setVisibleLinesCount(3), 3650);
     const tBtn = window.setTimeout(() => {
       setShowButton(true);
-    }, 4100);
+    }, 4200);
 
     return () => {
       window.clearTimeout(tLamp);
@@ -315,21 +316,81 @@ export const GalaxyIntro: React.FC<GalaxyIntroProps> = ({ onComplete }) => {
       }
       ctx.globalAlpha = 1;
 
-      // Lamp stardust swirl around 0.95s
-      if (!swirlSpawned && elapsedSec >= 0.95) {
-        swirlSpawned = true;
-        const count = isPhone ? 28 : 48;
-        for (let i = 0; i < count; i += 1) {
-          const ang = -Math.PI * 0.8 + (i / count) * Math.PI * 2;
-          const spd = 40 + Math.random() * 110;
+      // Shooting star flying from upper-left to center (0.25s -> 1.15s), then bursting into the lamp
+      const targetX = cx;
+      const targetY = cy * 0.72;
+      if (!isWarp && elapsedSec >= 0.25 && elapsedSec < 1.15) {
+        const t = Math.min(1, (elapsedSec - 0.25) / 0.9);
+        const ease = 1 - Math.pow(1 - t, 2);
+        const startX = width * 0.12;
+        const startY = height * 0.14;
+        const ctrlX = width * 0.42;
+        const ctrlY = height * 0.18;
+        const sx =
+          (1 - ease) * (1 - ease) * startX +
+          2 * (1 - ease) * ease * ctrlX +
+          ease * ease * targetX;
+        const sy =
+          (1 - ease) * (1 - ease) * startY +
+          2 * (1 - ease) * ease * ctrlY +
+          ease * ease * targetY;
+
+        // Comet streak behind shooting star
+        const tailX = sx - (isPhone ? 55 : 95) * (1 - t * 0.4);
+        const tailY = sy - (isPhone ? 28 : 48) * (1 - t * 0.4);
+        const streakGrad = ctx.createLinearGradient(tailX, tailY, sx, sy);
+        streakGrad.addColorStop(0, 'rgba(249, 168, 212, 0)');
+        streakGrad.addColorStop(0.5, 'rgba(253, 230, 138, 0.75)');
+        streakGrad.addColorStop(1, '#FFFFFF');
+        ctx.strokeStyle = streakGrad;
+        ctx.lineWidth = 3.5;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(tailX, tailY);
+        ctx.lineTo(sx, sy);
+        ctx.stroke();
+
+        // Bright golden-white shooting star head
+        const headGlow = ctx.createRadialGradient(sx, sy, 1, sx, sy, 18 + t * 12);
+        headGlow.addColorStop(0, '#FFFFFF');
+        headGlow.addColorStop(0.4, 'rgba(253, 230, 138, 0.85)');
+        headGlow.addColorStop(1, 'rgba(244, 114, 182, 0)');
+        ctx.fillStyle = headGlow;
+        ctx.beginPath();
+        ctx.arc(sx, sy, 18 + t * 12, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Emit comet sparkles along path
+        const emitCount = isPhone ? 2 : 3;
+        for (let k = 0; k < emitCount; k += 1) {
           dust.push({
-            x: cx - 18,
-            y: cy * 0.78,
-            vx: Math.cos(ang) * spd,
-            vy: Math.sin(ang) * spd - 45,
+            x: sx + (Math.random() - 0.5) * 6,
+            y: sy + (Math.random() - 0.5) * 6,
+            vx: (Math.random() - 0.5) * 35 - 25,
+            vy: (Math.random() - 0.5) * 35 - 15,
             life: 0,
-            maxLife: 0.9 + Math.random() * 0.5,
-            size: 1.8 + Math.random() * 2.5,
+            maxLife: 0.45 + Math.random() * 0.3,
+            size: 1.5 + Math.random() * 2,
+            color: k % 2 === 0 ? '#FDE68A' : '#F9A8D4',
+          });
+        }
+      }
+
+      // Golden burst when shooting star transforms into the lamp (1.15s)
+      if (!swirlSpawned && elapsedSec >= 1.15) {
+        swirlSpawned = true;
+        const count = isPhone ? 32 : 52;
+        for (let i = 0; i < count; i += 1) {
+          const ang = (Math.PI * 2 * i) / count;
+          const spd = 50 + Math.random() * 120;
+          dust.push({
+            x: targetX,
+            y: targetY,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd - 20,
+            life: 0,
+            maxLife: 0.85 + Math.random() * 0.45,
+            size: 2 + Math.random() * 2.5,
             color: i % 3 === 0 ? '#FDE68A' : i % 3 === 1 ? '#F9A8D4' : '#DDD6FE',
           });
         }
@@ -436,24 +497,23 @@ export const GalaxyIntro: React.FC<GalaxyIntroProps> = ({ onComplete }) => {
               initial={
                 reducedMotion
                   ? { opacity: 0 }
-                  : { opacity: 0, x: -70, y: 12, rotate: -10 }
+                  : { opacity: 0, scale: 0.2, rotate: -14 }
               }
               animate={
                 reducedMotion
                   ? { opacity: 1 }
                   : {
                       opacity: 1,
-                      x: 0,
-                      y: 0,
-                      rotate: [0, -6, 6, -3, 0],
+                      scale: [0.2, 1.15, 1],
+                      rotate: [0, -5, 5, 0],
                     }
               }
               transition={
                 reducedMotion
                   ? { duration: 0.3 }
                   : {
-                      x: { duration: 0.55, ease: 'easeOut' },
-                      rotate: { duration: 0.75, delay: 0.45, ease: 'easeInOut' },
+                      scale: { duration: 0.45, ease: [0.22, 1, 0.36, 1] },
+                      rotate: { duration: 0.65, delay: 0.2, ease: 'easeInOut' },
                     }
               }
               className="-mt-3"
