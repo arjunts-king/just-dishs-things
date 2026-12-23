@@ -13,12 +13,12 @@ const PRIMARY_MOBILE_ITEMS: Array<{ id: SectionId; label: string }> = [
   { id: 'today', label: 'Today' },
   { id: 'week', label: 'My Week' },
   { id: 'habits', label: 'Habits' },
-  { id: 'goals', label: 'Goals' },
+  { id: 'study', label: 'Study' },
 ];
 
 const SECONDARY_MOBILE_ITEMS: Array<{ id: SectionId; label: string }> = [
   { id: 'sleep', label: 'Sleep' },
-  { id: 'study', label: 'Study' },
+  { id: 'goals', label: 'Goals' },
   { id: 'notes', label: 'Notes' },
   { id: 'coaches', label: 'Coaches' },
   { id: 'me', label: 'Me' },

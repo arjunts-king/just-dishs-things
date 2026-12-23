@@ -1,58 +1,34 @@
 import { describe, expect, it } from 'vitest';
-import { createSeedState } from '../seed';
-import type { LifeAreaId } from '../../types/planner';
-import { getDaysUntil } from '../../utils/date';
+import { createEmptyDailyLog, createSeedState } from '../seed';
 
 describe('createSeedState', () => {
   const anchor = new Date(2026, 11, 16, 10, 0, 0);
-  const seed = createSeedState(anchor);
 
-  it('anchors dailyLogs to today plus 14 prior days (15 total keys)', () => {
-    const keys = Object.keys(seed.dailyLogs).sort();
-    expect(keys).toHaveLength(15);
-    expect(keys[0]).toBe('2026-12-02');
-    expect(keys[keys.length - 1]).toBe('2026-12-16');
+  it('starts with a clean blank state and default profile targets', () => {
+    const state = createSeedState(anchor);
+    expect(state.schemaVersion).toBe(1);
+    expect(state.profile.name).toBe('Dish');
+    expect(state.profile.dreamYear).toBe(2027);
+    expect(Object.keys(state.dailyLogs)).toHaveLength(0);
+    expect(state.supplements).toHaveLength(0);
+    expect(state.windDownChecklist).toHaveLength(0);
+    expect(state.events).toHaveLength(0);
+    expect(state.habits).toHaveLength(0);
+    expect(state.studySubjects).toHaveLength(0);
+    expect(state.studySessions).toHaveLength(0);
+    expect(state.goals2027).toHaveLength(0);
+    expect(state.notes).toHaveLength(0);
+    expect(state.medals).toHaveLength(8);
   });
 
-  it('matches waterUndoStack sums to waterMl for all seeded days', () => {
-    for (const log of Object.values(seed.dailyLogs)) {
-      const sum = log.waterUndoStack.reduce((acc, v) => acc + v, 0);
-      expect(sum).toBe(log.waterMl);
-    }
-  });
-
-  it('covers all 7 life areas and 10 Top-10 2027 goals with valid habit links', () => {
-    const areas: LifeAreaId[] = [
-      'body',
-      'mind',
-      'money',
-      'love',
-      'family',
-      'work',
-      'growth',
-    ];
-    const covered = new Set(seed.goals2027.map((g) => g.lifeArea));
-    for (const area of areas) {
-      expect(covered.has(area)).toBe(true);
-    }
-
-    const top10 = seed.goals2027.filter((g) => g.isTop10);
-    expect(top10).toHaveLength(10);
-
-    const habitIds = new Set(seed.habits.map((h) => h.id));
-    for (const goal of seed.goals2027) {
-      for (const hid of goal.linkedHabitIds) {
-        expect(habitIds.has(hid)).toBe(true);
-      }
-    }
-  });
-
-  it('seeds future exam dates relative to the anchor date', () => {
-    for (const subj of seed.studySubjects) {
-      expect(subj.examDate).not.toBeNull();
-      if (subj.examDate) {
-        expect(getDaysUntil(subj.examDate, anchor)).toBeGreaterThan(0);
-      }
-    }
+  it('creates empty daily logs with zeroed metrics and null sleep', () => {
+    const log = createEmptyDailyLog('2026-12-16');
+    expect(log.date).toBe('2026-12-16');
+    expect(log.waterMl).toBe(0);
+    expect(log.steps).toBe(0);
+    expect(log.readingPages).toBe(0);
+    expect(log.sleep).toBeNull();
+    expect(log.todos).toHaveLength(0);
+    expect(log.meals).toHaveLength(0);
   });
 });

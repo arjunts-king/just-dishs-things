@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useId, useMemo, useState } from 'react';
 import {
   Check,
+  ChevronDown,
   Flame,
   GripVertical,
   Pencil,
@@ -191,6 +192,23 @@ export const TodayView: React.FC = () => {
   const [suppReminder, setSuppReminder] = useState('09:00');
   const [suppError, setSuppError] = useState<string | null>(null);
 
+  // Mobile collapsible state for secondary Today cards
+  const [mobileExpanded, setMobileExpanded] = useState<
+    Record<'food' | 'supp' | 'steps' | 'reading' | 'medals', boolean>
+  >({
+    food: false,
+    supp: false,
+    steps: false,
+    reading: false,
+    medals: false,
+  });
+
+  const toggleMobileCard = (
+    key: 'food' | 'supp' | 'steps' | 'reading' | 'medals'
+  ) => {
+    setMobileExpanded((prev) => ({ ...prev, [key]: !prev[key] }));
+  };
+
   // Accessible region heading IDs
   const coverflowHeadingId = useId();
   const top3HeadingId = useId();
@@ -209,7 +227,7 @@ export const TodayView: React.FC = () => {
         subtitle: `Goal ${state.profile.sleepGoalHours}h · Consistency`,
         metric: log.sleep
           ? `${log.sleep.hours} h (${sleepConsistency}%)`
-          : `${sleepConsistency}% score`,
+          : 'No sleep logged',
         badge: 'Sleep',
         icon: <SleepIcon size={24} />,
       },
@@ -533,7 +551,13 @@ export const TodayView: React.FC = () => {
                 }
               />
               <span className="text-xs font-bold text-[var(--text-secondary)]">
-                Daily Progress
+                {todayPercent === 0 &&
+                log.todos.length === 0 &&
+                log.waterMl === 0 &&
+                log.steps === 0 &&
+                log.readingPages === 0
+                  ? 'Nothing logged yet'
+                  : 'Daily Progress'}
               </span>
             </div>
 
@@ -1076,13 +1100,35 @@ export const TodayView: React.FC = () => {
                 </p>
               </div>
             </div>
-            <DotMatrixNumber
-              value={hydrationPercent}
-              unit="%"
-              size="md"
-              ariaLabel={`${hydrationPercent}% hydration`}
-            />
+            <div className="flex items-center gap-2">
+              <DotMatrixNumber
+                value={hydrationPercent}
+                unit="%"
+                size="md"
+                ariaLabel={`${hydrationPercent}% hydration`}
+              />
+              <button
+                type="button"
+                onClick={() => toggleMobileCard('food')}
+                aria-expanded={mobileExpanded.food}
+                aria-label="Toggle Food and Water details"
+                className="md:hidden min-w-[38px] min-h-[38px] inline-flex items-center justify-center rounded-full bg-purple-50 border border-purple-200 cursor-pointer"
+              >
+                <ChevronDown
+                  className={`w-4 h-4 transition-transform ${
+                    mobileExpanded.food ? 'rotate-180' : ''
+                  }`}
+                  aria-hidden="true"
+                />
+              </button>
+            </div>
           </div>
+
+          <div
+            className={
+              mobileExpanded.food ? 'space-y-4' : 'hidden md:block space-y-4'
+            }
+          >
 
           <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
             <div className="sm:col-span-5">
@@ -1249,6 +1295,7 @@ export const TodayView: React.FC = () => {
               </ul>
             )}
           </div>
+          </div>
         </GlassCard>
 
         {/* Supplements Carousel */}
@@ -1273,15 +1320,33 @@ export const TodayView: React.FC = () => {
                 </p>
               </div>
             </div>
-            <PillButton
-              size="sm"
-              variant="solid-white"
-              icon={<Plus className="w-4 h-4" />}
-              onClick={openAddSupplementModal}
-            >
-              Add
-            </PillButton>
+            <div className="flex items-center gap-2">
+              <PillButton
+                size="sm"
+                variant="solid-white"
+                icon={<Plus className="w-4 h-4" />}
+                onClick={openAddSupplementModal}
+              >
+                Add
+              </PillButton>
+              <button
+                type="button"
+                onClick={() => toggleMobileCard('supp')}
+                aria-expanded={mobileExpanded.supp}
+                aria-label="Toggle Supplements details"
+                className="md:hidden min-w-[38px] min-h-[38px] inline-flex items-center justify-center rounded-full bg-purple-50 border border-purple-200 cursor-pointer"
+              >
+                <ChevronDown
+                  className={`w-4 h-4 transition-transform ${
+                    mobileExpanded.supp ? 'rotate-180' : ''
+                  }`}
+                  aria-hidden="true"
+                />
+              </button>
+            </div>
           </div>
+
+          <div className={mobileExpanded.supp ? 'block' : 'hidden md:block'}>
 
           <Carousel ariaLabel="Daily capsule list" showDots={false}>
             {state.supplements.map((supp) => {
@@ -1345,6 +1410,7 @@ export const TodayView: React.FC = () => {
               );
             })}
           </Carousel>
+          </div>
         </GlassCard>
       </div>
 
@@ -1368,12 +1434,34 @@ export const TodayView: React.FC = () => {
                 Steps
               </h2>
             </div>
-            <DotMatrixNumber
-              value={log.steps}
-              size="sm"
-              ariaLabel={`${log.steps} steps`}
-            />
+            <div className="flex items-center gap-2">
+              <DotMatrixNumber
+                value={log.steps}
+                size="sm"
+                ariaLabel={`${log.steps} steps`}
+              />
+              <button
+                type="button"
+                onClick={() => toggleMobileCard('steps')}
+                aria-expanded={mobileExpanded.steps}
+                aria-label="Toggle Steps details"
+                className="md:hidden min-w-[38px] min-h-[38px] inline-flex items-center justify-center rounded-full bg-purple-50 border border-purple-200 cursor-pointer"
+              >
+                <ChevronDown
+                  className={`w-4 h-4 transition-transform ${
+                    mobileExpanded.steps ? 'rotate-180' : ''
+                  }`}
+                  aria-hidden="true"
+                />
+              </button>
+            </div>
           </div>
+
+          <div
+            className={
+              mobileExpanded.steps ? 'space-y-3' : 'hidden md:block space-y-3'
+            }
+          >
 
           <p className="text-sm font-bold text-white">
             {log.steps.toLocaleString()} /{' '}
@@ -1429,6 +1517,7 @@ export const TodayView: React.FC = () => {
               className="w-24 min-h-[36px] rounded-full bg-white/12 border border-white/25 px-3 text-sm font-bold text-white"
             />
           </div>
+          </div>
         </GlassCard>
 
         {/* Reading Card */}
@@ -1439,15 +1528,42 @@ export const TodayView: React.FC = () => {
           delay={0.28}
           className="lg:col-span-4 space-y-3 min-w-0"
         >
-          <div className="flex items-center gap-2">
-            <BookIcon size={24} />
-            <h2
-              id={readingHeadingId}
-              className="font-[var(--font-display)] text-lg font-bold text-white"
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <BookIcon size={24} />
+              <div>
+                <h2
+                  id={readingHeadingId}
+                  className="font-[var(--font-display)] text-lg font-bold text-white"
+                >
+                  Reading
+                </h2>
+                <p className="md:hidden text-xs text-[var(--text-secondary)]">
+                  {log.readingPages} / {state.profile.dailyReadingGoalPages} pages
+                </p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => toggleMobileCard('reading')}
+              aria-expanded={mobileExpanded.reading}
+              aria-label="Toggle Reading details"
+              className="md:hidden min-w-[38px] min-h-[38px] inline-flex items-center justify-center rounded-full bg-purple-50 border border-purple-200 cursor-pointer"
             >
-              Reading
-            </h2>
+              <ChevronDown
+                className={`w-4 h-4 transition-transform ${
+                  mobileExpanded.reading ? 'rotate-180' : ''
+                }`}
+                aria-hidden="true"
+              />
+            </button>
           </div>
+
+          <div
+            className={
+              mobileExpanded.reading ? 'space-y-3' : 'hidden md:block space-y-3'
+            }
+          >
 
           <input
             type="text"
@@ -1488,6 +1604,7 @@ export const TodayView: React.FC = () => {
               </PillButton>
             </div>
           </div>
+          </div>
         </GlassCard>
 
         {/* Weekly Medals Card */}
@@ -1507,10 +1624,28 @@ export const TodayView: React.FC = () => {
                 Weekly Medals
               </h2>
             </div>
-            <span className="rounded-full bg-white/15 border border-white/25 px-2.5 py-0.5 text-xs font-bold text-white">
-              {earnedMedalsCount}/{medals.length} earned
-            </span>
+            <div className="flex items-center gap-2">
+              <span className="rounded-full bg-white/15 border border-white/25 px-2.5 py-0.5 text-xs font-bold text-white">
+                {earnedMedalsCount}/{medals.length} earned
+              </span>
+              <button
+                type="button"
+                onClick={() => toggleMobileCard('medals')}
+                aria-expanded={mobileExpanded.medals}
+                aria-label="Toggle Weekly Medals details"
+                className="md:hidden min-w-[38px] min-h-[38px] inline-flex items-center justify-center rounded-full bg-purple-50 border border-purple-200 cursor-pointer"
+              >
+                <ChevronDown
+                  className={`w-4 h-4 transition-transform ${
+                    mobileExpanded.medals ? 'rotate-180' : ''
+                  }`}
+                  aria-hidden="true"
+                />
+              </button>
+            </div>
           </div>
+
+          <div className={mobileExpanded.medals ? 'block' : 'hidden md:block'}>
 
           <Carousel ariaLabel="Weekly medals" showDots={false}>
             {medals.map((medal) => (
@@ -1537,6 +1672,7 @@ export const TodayView: React.FC = () => {
               </div>
             ))}
           </Carousel>
+          </div>
         </GlassCard>
       </div>
 

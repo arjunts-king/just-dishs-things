@@ -535,7 +535,7 @@ export const MyWeekView: React.FC = () => {
               key={chip}
               type="button"
               onClick={() => submitQuickAdd(chip)}
-              className="min-h-[34px] rounded-full bg-white/10 border border-white/20 px-3 py-1 text-xs font-semibold text-white/95 hover:bg-white/20 hover:border-white/40 transition cursor-pointer"
+              className="min-h-[34px] rounded-full bg-purple-50/90 border border-purple-200 px-3 py-1 text-xs font-bold text-[var(--text-primary)] hover:bg-purple-100 hover:border-purple-300 transition cursor-pointer"
             >
               {chip}
             </button>

@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { createSeedState } from '../seed';
+import { createEmptyDailyLog, createSeedState } from '../seed';
 import {
   exportStateJson,
   importStateJson,
@@ -19,10 +19,10 @@ describe('storage persistence & JSON portability', () => {
   it('falls back to fresh seed when storage is empty or corrupted', () => {
     const fresh = loadPlannerState(anchor);
     expect(fresh.schemaVersion).toBe(1);
-    expect(fresh.dailyLogs['2026-12-16']).toBeDefined();
+    expect(fresh.profile.name).toBe('Dish');
 
     window.localStorage.setItem(STORAGE_KEY, '{not valid json');
-    expect(loadPlannerState(anchor).profile.name).toBe('Ari');
+    expect(loadPlannerState(anchor).profile.name).toBe('Dish');
 
     window.localStorage.setItem(
       STORAGE_KEY,
@@ -83,6 +83,7 @@ describe('storage persistence & JSON portability', () => {
   it('rejects adversarial malformed dailyLogs, negative/non-finite metrics, invalid keys, and bad collection elements', () => {
     const seed = createSeedState(anchor);
     const todayKey = '2026-12-16';
+    seed.dailyLogs[todayKey] = createEmptyDailyLog(todayKey);
     const wrap = (stateObj: unknown) =>
       JSON.stringify({
         schemaVersion: 1,
@@ -204,7 +205,7 @@ describe('storage persistence & JSON portability', () => {
     savePlannerState(seed);
 
     const reset = resetToSeedState(anchor);
-    expect(reset.profile.name).toBe('Ari');
-    expect(loadPlannerState(anchor).profile.name).toBe('Ari');
+    expect(reset.profile.name).toBe('Dish');
+    expect(loadPlannerState(anchor).profile.name).toBe('Dish');
   });
 });

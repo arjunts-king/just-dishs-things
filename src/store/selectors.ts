@@ -100,7 +100,7 @@ export function getTodayCompletionPercent(
   const suppRatio =
     state.supplements.length > 0
       ? Math.min(1, takenSuppCount / state.supplements.length)
-      : 1;
+      : 0;
 
   const stepsRatio = Math.min(
     1,

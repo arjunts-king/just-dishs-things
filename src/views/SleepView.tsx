@@ -99,9 +99,10 @@ export const SleepView: React.FC = () => {
   const [newWindDownLabel, setNewWindDownLabel] = useState('');
   const [statusMessage, setStatusMessage] = useState('');
 
+  const hasLoggedToday = todayLog.sleep !== null;
   const draftQuality = deriveSleepQuality(draftHours);
-  const qualityLabel = formatSleepQualityLabel(draftQuality);
-  const statusBadge = getStatusBadgeLabel(draftQuality);
+  const qualityLabel = hasLoggedToday ? formatSleepQualityLabel(draftQuality) : 'Not logged';
+  const statusBadge = hasLoggedToday ? getStatusBadgeLabel(draftQuality) : 'No sleep logged yet';
 
   const handleDialChange = (nextHours: number) => {
     setDraftHours(nextHours);
@@ -223,14 +224,20 @@ export const SleepView: React.FC = () => {
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 border border-white/25 px-3 py-1 text-xs font-bold text-white">
-              <Moon className="w-3.5 h-3.5 text-[#FDE047]" aria-hidden="true" />
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-purple-50 border border-purple-200 px-3 py-1 text-xs font-bold text-[var(--text-primary)]">
+              <Moon className="w-3.5 h-3.5 text-[#7C3AED]" aria-hidden="true" />
               {statusBadge}
             </span>
             <span className="text-xs sm:text-sm font-semibold text-[var(--text-secondary)]">
               Goal: {state.profile.sleepGoalHours}h (7–9h)
             </span>
           </div>
+
+          {!hasLoggedToday && (
+            <p className="text-xs font-semibold text-[var(--text-secondary)] text-center">
+              Nothing logged for this date yet — drag the dial or tap <strong>Log Sleep</strong> to save.
+            </p>
+          )}
 
           <SleepDial hours={draftHours} onChange={handleDialChange} />
 

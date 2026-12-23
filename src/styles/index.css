@@ -77,23 +77,22 @@ nav .text-white,
   color: var(--text-primary);
 }
 
-.bloom-glass .text-white\/90,
-.bloom-glass .text-white\/85,
-.bloom-glass .text-white\/80,
-.bloom-glass .text-white\/70,
-.bloom-glass .text-white\/65,
-.bloom-glass-elevated .text-white\/90,
-.bloom-glass-elevated .text-white\/85,
-.bloom-glass-elevated .text-white\/80,
-.bloom-glass-elevated .text-white\/70,
-.bloom-glass-elevated .text-white\/65,
-.bloom-glass-subtle .text-white\/90,
-.bloom-glass-subtle .text-white\/85,
-.bloom-glass-subtle .text-white\/80,
-header .text-white\/85,
-[role="dialog"] .text-white\/90,
-[role="dialog"] .text-white\/80 {
+.bloom-glass [class*="text-white/"],
+.bloom-glass-elevated [class*="text-white/"],
+.bloom-glass-subtle [class*="text-white/"],
+header [class*="text-white/"],
+nav [class*="text-white/"],
+[role="dialog"] [class*="text-white/"] {
   color: var(--text-secondary);
+}
+
+.bloom-glass .hover\:text-white:hover,
+.bloom-glass-elevated .hover\:text-white:hover,
+.bloom-glass-subtle .hover\:text-white:hover,
+header .hover\:text-white:hover,
+nav .hover\:text-white:hover,
+[role="dialog"] .hover\:text-white:hover {
+  color: var(--text-primary);
 }
 
 .bloom-glass .text-\[\#FCE7F3\],
