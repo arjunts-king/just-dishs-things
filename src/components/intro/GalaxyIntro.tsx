@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
+import { GeniePachuu, type GenieMood } from '../genie/GeniePachuu';
 import { usePrefersReducedMotion } from '../ui/usePrefersReducedMotion';
 
 export interface GalaxyIntroProps {
@@ -17,7 +18,7 @@ interface Star {
   color: string;
 }
 
-interface TrailParticle {
+interface StardustParticle {
   x: number;
   y: number;
   vx: number;
@@ -28,65 +29,67 @@ interface TrailParticle {
   color: string;
 }
 
-interface ShootingStar {
-  x: number;
-  y: number;
-  vx: number;
-  vy: number;
-  life: number;
-  maxLife: number;
-  len: number;
-}
+const INTRO_LINES = [
+  "Heyy Disshh, it's me, Genie Pachuu.",
+  "Of all the stars in this galaxy, you're my favourite one.",
+  'Your wish is my to-do list. Shall we?',
+];
 
-const LINE_1 = 'HEYY DISSHHH,';
-const LINE_2 = "LET'S DIVE IN";
-
-function drawFivePointStar(
-  ctx: CanvasRenderingContext2D,
-  cx: number,
-  cy: number,
-  outerR: number,
-  innerR: number,
-  rotation: number
-) {
-  ctx.save();
-  ctx.translate(cx, cy);
-  ctx.rotate(rotation);
-  ctx.beginPath();
-  for (let i = 0; i < 10; i += 1) {
-    const angle = (Math.PI / 5) * i - Math.PI / 2;
-    const r = i % 2 === 0 ? outerR : innerR;
-    const px = Math.cos(angle) * r;
-    const py = Math.sin(angle) * r;
-    if (i === 0) ctx.moveTo(px, py);
-    else ctx.lineTo(px, py);
-  }
-  ctx.closePath();
-  ctx.restore();
-}
-
-function cubicBezier(
-  p0: number,
-  p1: number,
-  p2: number,
-  p3: number,
-  t: number
-): number {
-  const u = 1 - t;
-  return (
-    u * u * u * p0 +
-    3 * u * u * t * p1 +
-    3 * u * t * t * p2 +
-    t * t * t * p3
-  );
-}
+const GoldenLampSvg: React.FC<{ className?: string }> = ({ className = '' }) => (
+  <svg
+    width="86"
+    height="54"
+    viewBox="0 0 96 60"
+    fill="none"
+    xmlns="http://www.w3.org/2000/svg"
+    aria-hidden="true"
+    className={`drop-shadow-[0_8px_18px_rgba(245,158,11,0.45)] ${className}`}
+  >
+    <defs>
+      <linearGradient id="lamp-gold" x1="12" y1="12" x2="84" y2="52" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stopColor="#FEF08A" />
+        <stop offset="48%" stopColor="#FBBF24" />
+        <stop offset="100%" stopColor="#D97706" />
+      </linearGradient>
+    </defs>
+    {/* Handle */}
+    <path
+      d="M72 28 C84 22, 86 38, 72 40"
+      stroke="url(#lamp-gold)"
+      strokeWidth="4.5"
+      strokeLinecap="round"
+      fill="none"
+    />
+    {/* Spout */}
+    <path
+      d="M28 32 L10 20 L18 35 L29 38 Z"
+      fill="url(#lamp-gold)"
+    />
+    {/* Lamp body */}
+    <ellipse cx="48" cy="37" rx="26" ry="12" fill="url(#lamp-gold)" />
+    {/* Lid */}
+    <ellipse cx="48" cy="27" rx="13" ry="5" fill="#FDE68A" />
+    <circle cx="48" cy="21" r="3.5" fill="#FEF08A" />
+    {/* Base */}
+    <path d="M36 47 L60 47 L64 54 L32 54 Z" fill="url(#lamp-gold)" />
+    {/* Gem accent */}
+    <circle cx="48" cy="37" r="3.2" fill="#F472B6" />
+  </svg>
+);
 
 export const GalaxyIntro: React.FC<GalaxyIntroProps> = ({ onComplete }) => {
   const reducedMotion = usePrefersReducedMotion();
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const enterBtnRef = useRef<HTMLButtonElement | null>(null);
 
-  const [showText, setShowText] = useState(reducedMotion);
+  const [showLamp, setShowLamp] = useState(reducedMotion);
+  const [showGenie, setShowGenie] = useState(reducedMotion);
+  const [genieMood, setGenieMood] = useState<GenieMood>(
+    reducedMotion ? 'wave' : 'idle'
+  );
+  const [visibleLinesCount, setVisibleLinesCount] = useState(
+    reducedMotion ? INTRO_LINES.length : 0
+  );
   const [showButton, setShowButton] = useState(reducedMotion);
   const [warping, setWarping] = useState(false);
 
@@ -108,34 +111,53 @@ export const GalaxyIntro: React.FC<GalaxyIntroProps> = ({ onComplete }) => {
     }
     warpingRef.current = true;
     warpStartRef.current = performance.now();
+    setGenieMood('cheering');
     setWarping(true);
     window.setTimeout(() => {
       finishIntro();
     }, 1150);
   };
 
-  // Timeline triggers for Framer Motion text (2.4s) and CTA button (3.4s)
+  // ~5-second choreographed intro timeline
   useEffect(() => {
     if (reducedMotion) {
-      setShowText(true);
+      setShowLamp(true);
+      setShowGenie(true);
+      setGenieMood('wave');
+      setVisibleLinesCount(INTRO_LINES.length);
       setShowButton(true);
       return;
     }
-    const textTimer = window.setTimeout(() => setShowText(true), 2400);
-    const btnTimer = window.setTimeout(() => setShowButton(true), 3400);
+
+    const tLamp = window.setTimeout(() => setShowLamp(true), 400);
+    const tGenie = window.setTimeout(() => {
+      setShowGenie(true);
+      setGenieMood('wave');
+    }, 1200);
+    const tLine1 = window.setTimeout(() => setVisibleLinesCount(1), 2050);
+    const tLine2 = window.setTimeout(() => setVisibleLinesCount(2), 2750);
+    const tLine3 = window.setTimeout(() => setVisibleLinesCount(3), 3450);
+    const tBtn = window.setTimeout(() => {
+      setShowButton(true);
+    }, 4100);
+
     return () => {
-      window.clearTimeout(textTimer);
-      window.clearTimeout(btnTimer);
+      window.clearTimeout(tLamp);
+      window.clearTimeout(tGenie);
+      window.clearTimeout(tLine1);
+      window.clearTimeout(tLine2);
+      window.clearTimeout(tLine3);
+      window.clearTimeout(tBtn);
     };
   }, [reducedMotion]);
 
-  // Focus button when it appears
+  // Focus CTA button when it appears
   useEffect(() => {
     if (!showButton) return;
     enterBtnRef.current?.focus();
   }, [showButton]);
 
-  // Canvas galaxy, flying star, trail, shooting stars, and warp-speed streaks
+  // Canvas: midnight-plum galaxy, twinkling stars, pink nebula, lamp stardust swirl, warp streaks
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
@@ -159,7 +181,7 @@ export const GalaxyIntro: React.FC<GalaxyIntroProps> = ({ onComplete }) => {
     resize();
 
     const isPhone = width < 640;
-    const starCount = isPhone ? 75 : 170;
+    const starCount = isPhone ? 75 : 165;
     const starColors = ['#FFFFFF', '#FBCFE8', '#DDD6FE', '#FDE68A', '#BAE6FD'];
 
     const stars: Star[] = Array.from({ length: starCount }, (_, idx) => {
@@ -168,63 +190,61 @@ export const GalaxyIntro: React.FC<GalaxyIntroProps> = ({ onComplete }) => {
         x: Math.random() * width,
         y: Math.random() * height,
         layer,
-        r: layer === 0 ? 0.8 + Math.random() * 0.7 : layer === 1 ? 1.1 + Math.random() * 1.0 : 1.5 + Math.random() * 1.3,
-        baseAlpha: 0.35 + Math.random() * 0.65,
-        twinkleSpeed: 1.2 + Math.random() * 2.5,
+        r:
+          layer === 0
+            ? 0.8 + Math.random() * 0.6
+            : layer === 1
+            ? 1.1 + Math.random() * 0.9
+            : 1.4 + Math.random() * 1.2,
+        baseAlpha: 0.38 + Math.random() * 0.6,
+        twinkleSpeed: 1.2 + Math.random() * 2.4,
         phase: Math.random() * Math.PI * 2,
         color: starColors[idx % starColors.length],
       };
     });
 
-    const trail: TrailParticle[] = [];
-    const shootingStars: ShootingStar[] = [];
-    let shot1Spawned = false;
-    let shot2Spawned = false;
-    let burstSpawned = false;
+    const dust: StardustParticle[] = [];
+    let swirlSpawned = false;
 
-    const drawBackdrop = (elapsedSec: number) => {
-      const fadeIn = reducedMotion ? 1 : Math.min(1, elapsedSec / 0.65);
-      const bg = ctx.createLinearGradient(0, 0, width * 0.7, height);
-      bg.addColorStop(0, '#07091D');
-      bg.addColorStop(0.52, '#150F35');
-      bg.addColorStop(1, '#2C103C');
-      ctx.globalAlpha = fadeIn;
+    const drawBackdrop = () => {
+      const bg = ctx.createLinearGradient(0, 0, width * 0.75, height);
+      bg.addColorStop(0, '#09081E');
+      bg.addColorStop(0.5, '#190E36');
+      bg.addColorStop(1, '#310F3D');
       ctx.fillStyle = bg;
       ctx.fillRect(0, 0, width, height);
 
-      // Soft pink & lavender nebula clouds
       const neb1 = ctx.createRadialGradient(
         width * 0.25,
-        height * 0.3,
+        height * 0.28,
         10,
         width * 0.25,
-        height * 0.3,
+        height * 0.28,
         Math.max(width, height) * 0.5
       );
-      neb1.addColorStop(0, 'rgba(244, 114, 182, 0.24)');
-      neb1.addColorStop(0.55, 'rgba(192, 132, 252, 0.10)');
+      neb1.addColorStop(0, 'rgba(244, 114, 182, 0.25)');
+      neb1.addColorStop(0.55, 'rgba(192, 132, 252, 0.11)');
       neb1.addColorStop(1, 'rgba(0, 0, 0, 0)');
       ctx.fillStyle = neb1;
       ctx.fillRect(0, 0, width, height);
 
       const neb2 = ctx.createRadialGradient(
         width * 0.76,
-        height * 0.68,
+        height * 0.7,
         10,
         width * 0.76,
-        height * 0.68,
-        Math.max(width, height) * 0.46
+        height * 0.7,
+        Math.max(width, height) * 0.48
       );
       neb2.addColorStop(0, 'rgba(167, 139, 250, 0.24)');
       neb2.addColorStop(0.5, 'rgba(244, 114, 182, 0.10)');
       neb2.addColorStop(1, 'rgba(0, 0, 0, 0)');
       ctx.fillStyle = neb2;
       ctx.fillRect(0, 0, width, height);
-      ctx.globalAlpha = 1;
     };
 
     if (reducedMotion) {
-      drawBackdrop(1);
+      drawBackdrop();
       for (const s of stars) {
         ctx.globalAlpha = s.baseAlpha * 0.85;
         ctx.fillStyle = s.color;
@@ -247,7 +267,7 @@ export const GalaxyIntro: React.FC<GalaxyIntroProps> = ({ onComplete }) => {
       const elapsedSec = (now - startMs) / 1000;
 
       ctx.clearRect(0, 0, width, height);
-      drawBackdrop(elapsedSec);
+      drawBackdrop();
 
       const isWarp = warpingRef.current;
       const warpT = isWarp
@@ -256,19 +276,18 @@ export const GalaxyIntro: React.FC<GalaxyIntroProps> = ({ onComplete }) => {
       const cx = width / 2;
       const cy = height / 2;
 
-      // 3 layers of drifting, twinkling stars (or radial warp streaks)
-      const layerSpeeds = [7, 16, 28];
+      // 3-layer twinkling stars / warp streaks
+      const layerSpeeds = [6, 14, 24];
       for (const s of stars) {
         if (isWarp) {
           const dx = s.x - cx;
           const dy = s.y - cy;
           const dist = Math.hypot(dx, dy) || 1;
-          const speed = (220 + warpT * 1900) * (1 + s.layer * 0.45);
+          const speed = (240 + warpT * 1950) * (1 + s.layer * 0.45);
           s.x += (dx / dist) * speed * dt;
           s.y += (dy / dist) * speed * dt;
-          const streakLen = 14 + warpT * 110 * (1 + s.layer * 0.35);
+          const streakLen = 14 + warpT * 115 * (1 + s.layer * 0.35);
 
-          ctx.save();
           ctx.strokeStyle = s.color;
           ctx.lineWidth = s.r * (1 + warpT * 0.9);
           ctx.globalAlpha = Math.min(1, 0.55 + warpT * 0.45);
@@ -279,10 +298,9 @@ export const GalaxyIntro: React.FC<GalaxyIntroProps> = ({ onComplete }) => {
             s.y - (dy / dist) * streakLen
           );
           ctx.stroke();
-          ctx.restore();
         } else {
           s.x -= layerSpeeds[s.layer] * dt;
-          s.y += layerSpeeds[s.layer] * 0.18 * dt;
+          s.y += layerSpeeds[s.layer] * 0.15 * dt;
           if (s.x < -4) s.x = width + 4;
           if (s.y > height + 4) s.y = -4;
 
@@ -297,181 +315,31 @@ export const GalaxyIntro: React.FC<GalaxyIntroProps> = ({ onComplete }) => {
       }
       ctx.globalAlpha = 1;
 
-      // Spawn 2 small shooting stars behind the main star
-      if (!shot1Spawned && elapsedSec >= 0.85) {
-        shot1Spawned = true;
-        shootingStars.push({
-          x: width * 0.12,
-          y: height * 0.18,
-          vx: width * 0.65,
-          vy: height * 0.24,
-          life: 0,
-          maxLife: 0.75,
-          len: isPhone ? 55 : 90,
-        });
-      }
-      if (!shot2Spawned && elapsedSec >= 1.45) {
-        shot2Spawned = true;
-        shootingStars.push({
-          x: width * 0.85,
-          y: height * 0.14,
-          vx: -width * 0.52,
-          vy: height * 0.28,
-          life: 0,
-          maxLife: 0.7,
-          len: isPhone ? 50 : 85,
-        });
-      }
-
-      for (let i = shootingStars.length - 1; i >= 0; i -= 1) {
-        const sh = shootingStars[i];
-        sh.life += dt;
-        sh.x += sh.vx * dt;
-        sh.y += sh.vy * dt;
-        const p = sh.life / sh.maxLife;
-        if (p >= 1) {
-          shootingStars.splice(i, 1);
-          continue;
+      // Lamp stardust swirl around 0.95s
+      if (!swirlSpawned && elapsedSec >= 0.95) {
+        swirlSpawned = true;
+        const count = isPhone ? 28 : 48;
+        for (let i = 0; i < count; i += 1) {
+          const ang = -Math.PI * 0.8 + (i / count) * Math.PI * 2;
+          const spd = 40 + Math.random() * 110;
+          dust.push({
+            x: cx - 18,
+            y: cy * 0.78,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd - 45,
+            life: 0,
+            maxLife: 0.9 + Math.random() * 0.5,
+            size: 1.8 + Math.random() * 2.5,
+            color: i % 3 === 0 ? '#FDE68A' : i % 3 === 1 ? '#F9A8D4' : '#DDD6FE',
+          });
         }
-        const mag = Math.hypot(sh.vx, sh.vy) || 1;
-        const tx = sh.x - (sh.vx / mag) * sh.len;
-        const ty = sh.y - (sh.vy / mag) * sh.len;
-        const grad = ctx.createLinearGradient(tx, ty, sh.x, sh.y);
-        grad.addColorStop(0, 'rgba(249, 168, 212, 0)');
-        grad.addColorStop(1, `rgba(255, 255, 255, ${1 - p})`);
-        ctx.strokeStyle = grad;
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.moveTo(tx, ty);
-        ctx.lineTo(sh.x, sh.y);
-        ctx.stroke();
       }
 
-      // Main glowing 5-point star (0.5s -> 2.0s flight + loop, 2.0s burst, then floats beside title)
-      if (!isWarp && elapsedSec >= 0.5) {
-        let starX = cx;
-        let starY = cy * 0.84;
-        let starRadius = isPhone ? 13 : 16;
-        let starRot = elapsedSec * 0.8;
-
-        if (elapsedSec < 2.0) {
-          const t = Math.min(1, (elapsedSec - 0.5) / 1.5);
-          // Curved approach + single loop near center
-          const bx = cubicBezier(
-            width * 0.14,
-            width * 0.32,
-            width * 0.78,
-            cx,
-            t
-          );
-          const by = cubicBezier(
-            height * 0.16,
-            height * 0.65,
-            height * 0.25,
-            cy * 0.84,
-            t
-          );
-          const loopAmt = t > 0.62 ? Math.sin(((t - 0.62) / 0.38) * Math.PI * 2) : 0;
-          const loopRadius = isPhone ? 24 : 36;
-          starX = bx + Math.cos(t * Math.PI * 4) * loopRadius * Math.abs(loopAmt);
-          starY = by + Math.sin(t * Math.PI * 4) * loopRadius * 0.65 * Math.abs(loopAmt);
-          starRadius = (isPhone ? 5 : 6) + t * (isPhone ? 10 : 12);
-          starRot = t * Math.PI * 2.5;
-
-          // Emit sparkling pink-gold trail
-          const count = isPhone ? 2 : 3;
-          for (let k = 0; k < count; k += 1) {
-            trail.push({
-              x: starX + (Math.random() - 0.5) * 6,
-              y: starY + (Math.random() - 0.5) * 6,
-              vx: (Math.random() - 0.5) * 28,
-              vy: (Math.random() - 0.5) * 28,
-              life: 0,
-              maxLife: 0.55 + Math.random() * 0.35,
-              size: 1.5 + Math.random() * 2.2,
-              color: Math.random() > 0.45 ? '#F9A8D4' : '#FDE68A',
-            });
-          }
-        } else {
-          // Burst into sparkles at 2.0s
-          if (!burstSpawned) {
-            burstSpawned = true;
-            const burstCount = isPhone ? 26 : 44;
-            for (let b = 0; b < burstCount; b += 1) {
-              const ang = (Math.PI * 2 * b) / burstCount + Math.random() * 0.2;
-              const spd = 45 + Math.random() * (isPhone ? 110 : 165);
-              trail.push({
-                x: cx,
-                y: cy * 0.84,
-                vx: Math.cos(ang) * spd,
-                vy: Math.sin(ang) * spd,
-                life: 0,
-                maxLife: 0.75 + Math.random() * 0.45,
-                size: 1.8 + Math.random() * 2.4,
-                color: b % 2 === 0 ? '#F9A8D4' : '#FDE68A',
-              });
-            }
-          }
-
-          // Float smoothly beside the title after 2.4s
-          const settleT = Math.min(1, (elapsedSec - 2.0) / 0.7);
-          const ease = 1 - Math.pow(1 - settleT, 3);
-          const targetX = isPhone ? width * 0.87 : Math.min(width * 0.76, cx + 270);
-          const targetY =
-            cy * (isPhone ? 0.34 : 0.38) + Math.sin(elapsedSec * 2.1) * 5;
-          starX = cx + (targetX - cx) * ease;
-          starY = cy * 0.84 + (targetY - cy * 0.84) * ease;
-          starRadius = isPhone ? 12 : 15;
-          starRot = Math.sin(elapsedSec * 1.3) * 0.18;
-        }
-
-        // Draw star glow + 5-point star
-        ctx.save();
-        const glow = ctx.createRadialGradient(
-          starX,
-          starY,
-          1,
-          starX,
-          starY,
-          starRadius * 3.2
-        );
-        glow.addColorStop(0, 'rgba(255, 255, 255, 0.95)');
-        glow.addColorStop(0.35, 'rgba(253, 230, 138, 0.65)');
-        glow.addColorStop(0.7, 'rgba(244, 114, 182, 0.25)');
-        glow.addColorStop(1, 'rgba(244, 114, 182, 0)');
-        ctx.fillStyle = glow;
-        ctx.beginPath();
-        ctx.arc(starX, starY, starRadius * 3.2, 0, Math.PI * 2);
-        ctx.fill();
-
-        drawFivePointStar(
-          ctx,
-          starX,
-          starY,
-          starRadius,
-          starRadius * 0.45,
-          starRot
-        );
-        const starFill = ctx.createLinearGradient(
-          starX - starRadius,
-          starY - starRadius,
-          starX + starRadius,
-          starY + starRadius
-        );
-        starFill.addColorStop(0, '#FFFFFF');
-        starFill.addColorStop(0.6, '#FDE68A');
-        starFill.addColorStop(1, '#F9A8D4');
-        ctx.fillStyle = starFill;
-        ctx.fill();
-        ctx.restore();
-      }
-
-      // Render & update trail/burst particles
-      for (let i = trail.length - 1; i >= 0; i -= 1) {
-        const pt = trail[i];
+      for (let i = dust.length - 1; i >= 0; i -= 1) {
+        const pt = dust[i];
         pt.life += dt;
         if (pt.life >= pt.maxLife) {
-          trail.splice(i, 1);
+          dust.splice(i, 1);
           continue;
         }
         pt.x += pt.vx * dt;
@@ -532,80 +400,110 @@ export const GalaxyIntro: React.FC<GalaxyIntroProps> = ({ onComplete }) => {
         />
       )}
 
-      {/* Title & CTA */}
+      {/* Center Stage: Genie Pachuu + Lamp + Word-by-word Script + CTA */}
       <motion.div
         animate={
           warping && !reducedMotion
-            ? { scale: 1.75, opacity: 0 }
-            : { scale: 1, opacity: 1 }
+            ? { scale: 1.65, y: -30, opacity: 0 }
+            : { scale: 1, y: 0, opacity: 1 }
         }
-        transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
-        className="relative z-10 flex flex-col items-center text-center max-w-2xl w-full"
+        transition={{ duration: 0.95, ease: [0.22, 1, 0.36, 1] }}
+        className="relative z-10 flex flex-col items-center text-center max-w-xl w-full"
       >
-        {showText && (
-          <div className="space-y-2 sm:space-y-3">
-            <h1 className="font-[var(--font-rounded)] font-extrabold tracking-tight leading-[1.08] flex flex-col items-center">
-              <span
-                className="whitespace-nowrap inline-flex flex-wrap justify-center"
-                style={{ fontSize: 'clamp(1.75rem, 8.2vw, 4rem)' }}
+        {/* Genie rising out of the golden lamp */}
+        <div className="relative flex flex-col items-center min-h-[144px] justify-end mb-4">
+          {showGenie && (
+            <motion.div
+              initial={
+                reducedMotion
+                  ? { opacity: 0 }
+                  : { opacity: 0, y: 44, scale: 0.35, rotate: -360 }
+              }
+              animate={{ opacity: 1, y: 0, scale: 1, rotate: 0 }}
+              transition={
+                reducedMotion
+                  ? { duration: 0.3 }
+                  : { type: 'spring', stiffness: 180, damping: 16, duration: 0.85 }
+              }
+              className="relative z-10"
+            >
+              <GeniePachuu mood={genieMood} size={96} withCursor={warping} />
+            </motion.div>
+          )}
+
+          {showLamp && (
+            <motion.div
+              initial={
+                reducedMotion
+                  ? { opacity: 0 }
+                  : { opacity: 0, x: -70, y: 12, rotate: -10 }
+              }
+              animate={
+                reducedMotion
+                  ? { opacity: 1 }
+                  : {
+                      opacity: 1,
+                      x: 0,
+                      y: 0,
+                      rotate: [0, -6, 6, -3, 0],
+                    }
+              }
+              transition={
+                reducedMotion
+                  ? { duration: 0.3 }
+                  : {
+                      x: { duration: 0.55, ease: 'easeOut' },
+                      rotate: { duration: 0.75, delay: 0.45, ease: 'easeInOut' },
+                    }
+              }
+              className="-mt-3"
+            >
+              <GoldenLampSvg />
+            </motion.div>
+          )}
+        </div>
+
+        {/* Word-by-word scripted lines */}
+        <div className="space-y-2 min-h-[108px] flex flex-col items-center justify-center px-2">
+          {INTRO_LINES.slice(0, visibleLinesCount).map((line, lineIdx) => {
+            const words = line.split(' ');
+            const isFirst = lineIdx === 0;
+            return (
+              <p
+                key={line}
+                className={
+                  isFirst
+                    ? 'font-[var(--font-rounded)] text-xl sm:text-3xl font-extrabold tracking-tight bg-gradient-to-r from-white via-[#FCE7F3] to-[#F9A8D4] bg-clip-text text-transparent drop-shadow-[0_0_16px_rgba(244,114,182,0.45)]'
+                    : 'font-[var(--font-body)] text-sm sm:text-lg font-bold text-[#FCE7F3] drop-shadow-[0_2px_10px_rgba(0,0,0,0.45)]'
+                }
               >
-                {LINE_1.split('').map((ch, idx) => (
+                {words.map((word, wIdx) => (
                   <motion.span
-                    key={`l1-${idx}`}
-                    initial={reducedMotion ? { opacity: 0 } : { opacity: 0, y: 18, scale: 0.7 }}
-                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    key={`${lineIdx}-${wIdx}`}
+                    initial={reducedMotion ? { opacity: 1 } : { opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
                     transition={
                       reducedMotion
-                        ? { duration: 0.3 }
-                        : {
-                            type: 'spring',
-                            stiffness: 340,
-                            damping: 16,
-                            delay: idx * 0.032,
-                          }
+                        ? { duration: 0 }
+                        : { duration: 0.24, delay: wIdx * 0.055 }
                     }
-                    className="inline-block bg-gradient-to-b from-white via-[#FCE7F3] to-[#F472B6] bg-clip-text text-transparent drop-shadow-[0_0_22px_rgba(244,114,182,0.55)]"
+                    className="inline-block mr-[0.28em]"
                   >
-                    {ch === ' ' ? '\u00A0' : ch}
+                    {word}{' '}
                   </motion.span>
                 ))}
-              </span>
+              </p>
+            );
+          })}
+        </div>
 
-              <span
-                className="whitespace-nowrap inline-flex flex-wrap justify-center"
-                style={{ fontSize: 'clamp(1.75rem, 8.2vw, 4rem)' }}
-              >
-                {LINE_2.split('').map((ch, idx) => (
-                  <motion.span
-                    key={`l2-${idx}`}
-                    initial={reducedMotion ? { opacity: 0 } : { opacity: 0, y: 20, scale: 0.7 }}
-                    animate={{ opacity: 1, y: 0, scale: 1 }}
-                    transition={
-                      reducedMotion
-                        ? { duration: 0.3 }
-                        : {
-                            type: 'spring',
-                            stiffness: 340,
-                            damping: 16,
-                            delay: 0.42 + idx * 0.032,
-                          }
-                    }
-                    className="inline-block bg-gradient-to-b from-white via-[#FCE7F3] to-[#F472B6] bg-clip-text text-transparent drop-shadow-[0_0_24px_rgba(244,114,182,0.60)]"
-                  >
-                    {ch === ' ' ? '\u00A0' : ch}
-                  </motion.span>
-                ))}
-              </span>
-            </h1>
-          </div>
-        )}
-
+        {/* CTA Button */}
         {showButton && (
           <motion.div
-            initial={reducedMotion ? { opacity: 0 } : { opacity: 0, y: 24, scale: 0.92 }}
+            initial={reducedMotion ? { opacity: 0 } : { opacity: 0, y: 20, scale: 0.92 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
-            className="mt-8"
+            transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+            className="mt-6"
           >
             <motion.button
               ref={enterBtnRef}

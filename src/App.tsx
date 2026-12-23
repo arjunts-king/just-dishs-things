@@ -3,6 +3,7 @@ import { MotionConfig, motion } from 'framer-motion';
 import { PlannerProvider, usePlanner } from './store/PlannerContext';
 import { AppShell } from './components/layout/AppShell';
 import { GalaxyIntro } from './components/intro/GalaxyIntro';
+import { GenieAssistant } from './components/genie/GenieAssistant';
 import { TodayView } from './views/TodayView';
 import { MyWeekView } from './views/MyWeekView';
 import { SleepView } from './views/SleepView';
@@ -53,6 +54,7 @@ export function App(): React.ReactElement {
         >
           <PlannerViewport />
         </motion.div>
+        {!showIntro && <GenieAssistant />}
         {showIntro && <GalaxyIntro onComplete={() => setShowIntro(false)} />}
       </PlannerProvider>
     </MotionConfig>

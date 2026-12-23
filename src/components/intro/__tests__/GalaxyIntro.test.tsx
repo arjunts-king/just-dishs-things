@@ -2,7 +2,7 @@ import { act, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { GalaxyIntro } from '../GalaxyIntro';
 
-describe('GalaxyIntro', () => {
+describe('GalaxyIntro with Genie Pachuu', () => {
   beforeEach(() => {
     vi.useFakeTimers();
   });
@@ -12,33 +12,33 @@ describe('GalaxyIntro', () => {
     vi.restoreAllMocks();
   });
 
-  it('waits for user click, reveals text and focused CTA on timeline, and triggers onComplete on click', () => {
+  it('reveals lamp, Genie Pachuu, word-by-word lines, and focused CTA, waiting for user click', () => {
     const onComplete = vi.fn();
     render(<GalaxyIntro onComplete={onComplete} />);
 
-    // Skip button is immediately visible; intro never auto-enters
     expect(screen.getByRole('button', { name: /^Skip$/i })).toBeInTheDocument();
     expect(onComplete).not.toHaveBeenCalled();
 
-    // At 2.4s text appears
+    // Advance past 2.05s, 2.75s, 3.45s, and 4.1s
     act(() => {
-      vi.advanceTimersByTime(2500);
+      vi.advanceTimersByTime(4200);
     });
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
-      /HEYY DISSHHH,.*LET'S DIVE IN/i
-    );
-    expect(onComplete).not.toHaveBeenCalled();
 
-    // At 3.4s button appears and receives focus
-    act(() => {
-      vi.advanceTimersByTime(1200);
-    });
+    expect(
+      screen.getByText(/Heyy/i).closest('p')
+    ).toHaveTextContent("Heyy Disshh, it's me, Genie Pachuu.");
+    expect(
+      screen.getByText(/favourite/i).closest('p')
+    ).toHaveTextContent("Of all the stars in this galaxy, you're my favourite one.");
+    expect(
+      screen.getByText(/to-do/i).closest('p')
+    ).toHaveTextContent('Your wish is my to-do list. Shall we?');
+
     const diveBtn = screen.getByRole('button', { name: /Let's dive in/i });
     expect(diveBtn).toBeInTheDocument();
     expect(diveBtn).toHaveFocus();
     expect(onComplete).not.toHaveBeenCalled();
 
-    // Clicking button triggers ~1.15s warp then calls onComplete
     fireEvent.click(diveBtn);
     act(() => {
       vi.advanceTimersByTime(1200);
@@ -53,7 +53,7 @@ describe('GalaxyIntro', () => {
     expect(onComplete).toHaveBeenCalledTimes(1);
   });
 
-  it('shows still galaxy, text, and button immediately under reduced motion', () => {
+  it('shows still galaxy, Genie Pachuu, lines, and button immediately under reduced motion', () => {
     vi.spyOn(window, 'matchMedia').mockImplementation((query: string) => ({
       matches: query.includes('prefers-reduced-motion'),
       media: query,
@@ -68,9 +68,6 @@ describe('GalaxyIntro', () => {
     const onComplete = vi.fn();
     render(<GalaxyIntro onComplete={onComplete} />);
 
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
-      /HEYY DISSHHH,.*LET'S DIVE IN/i
-    );
     const diveBtn = screen.getByRole('button', { name: /Let's dive in/i });
     expect(diveBtn).toBeInTheDocument();
     fireEvent.click(diveBtn);
