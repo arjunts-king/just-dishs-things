@@ -1,7 +1,8 @@
-import React from 'react';
-import { MotionConfig } from 'framer-motion';
+import React, { useState } from 'react';
+import { MotionConfig, motion } from 'framer-motion';
 import { PlannerProvider, usePlanner } from './store/PlannerContext';
 import { AppShell } from './components/layout/AppShell';
+import { GalaxyIntro } from './components/intro/GalaxyIntro';
 import { TodayView } from './views/TodayView';
 import { MyWeekView } from './views/MyWeekView';
 import { SleepView } from './views/SleepView';
@@ -40,10 +41,19 @@ const PlannerViewport: React.FC = () => {
 };
 
 export function App(): React.ReactElement {
+  const [showIntro, setShowIntro] = useState(true);
+
   return (
     <MotionConfig reducedMotion="user">
       <PlannerProvider>
-        <PlannerViewport />
+        <motion.div
+          initial={false}
+          animate={showIntro ? { scale: 0.96, opacity: 0.3 } : { scale: 1, opacity: 1 }}
+          transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+        >
+          <PlannerViewport />
+        </motion.div>
+        {showIntro && <GalaxyIntro onComplete={() => setShowIntro(false)} />}
       </PlannerProvider>
     </MotionConfig>
   );

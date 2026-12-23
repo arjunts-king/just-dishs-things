@@ -23,6 +23,7 @@ describe('<App /> integration (setup.ts observers, navigation, themes, hydration
 
   it('navigates all 9 sections via Desktop Sidebar and MobileNav More sheet with focus & Escape handling', async () => {
     render(<App />);
+    fireEvent.click(screen.getByRole('button', { name: /^Skip$/i }));
 
     const desktopSidebar = screen.getByRole('complementary', {
       name: /sidebar navigation/i,
@@ -83,6 +84,7 @@ describe('<App /> integration (setup.ts observers, navigation, themes, hydration
 
   it('switches all 3 themes on document.documentElement.dataset.theme', () => {
     render(<App />);
+    fireEvent.click(screen.getByRole('button', { name: /^Skip$/i }));
 
     const desktopSidebar = screen.getByRole('complementary', {
       name: /sidebar navigation/i,
@@ -108,6 +110,7 @@ describe('<App /> integration (setup.ts observers, navigation, themes, hydration
 
   it('supports + glass, + bottle, Undo water stack to 0 ml, DotMatrix sr-only label, Coverflow perspective, and Export Modal Escape close', () => {
     render(<App />);
+    fireEvent.click(screen.getByRole('button', { name: /^Skip$/i }));
 
     // Initial Today hydration seed is 1250 ml of 2000 ml = 63%
     expect(screen.getByText('1250 ml')).toBeInTheDocument();
@@ -155,6 +158,7 @@ describe('<App /> integration (setup.ts observers, navigation, themes, hydration
 
   it('preserves Modal input focus across keystrokes, handles literal "[x] " Top 3 priorities & deletion, keeps steps draft while typing, and prunes deleted supplement IDs', async () => {
     render(<App />);
+    fireEvent.click(screen.getByRole('button', { name: /^Skip$/i }));
 
     // Brand is rebranded to Just Dish's Things
     expect(

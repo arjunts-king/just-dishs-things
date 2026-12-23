@@ -101,6 +101,10 @@ export async function gotoApp(page: Page, options: GotoAppOptions = {}): Promise
   }
 
   await page.goto('/', { waitUntil: 'domcontentloaded' });
+  const skipIntro = page.getByRole('button', { name: /^Skip$/i });
+  if (await skipIntro.isVisible().catch(() => false)) {
+    await skipIntro.click();
+  }
   await expect(page.getByRole('main')).toBeVisible();
   await expect(page.getByRole('navigation').first()).toBeVisible();
 }
