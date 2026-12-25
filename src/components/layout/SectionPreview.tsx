@@ -11,7 +11,7 @@ import {
   Upload,
 } from 'lucide-react';
 import { usePlanner } from '../../store/PlannerContext';
-import { DAILY_QUOTES } from '../../store/seed';
+import { getDailyCaption, getPastDailyQuotes } from '../../data/dailyCaptions';
 import {
   get2027GoalsProgress,
   getDailyLog,
@@ -91,7 +91,16 @@ export const SectionPreview: React.FC<SectionPreviewProps> = ({ section }) => {
   const studyHoursThisWeek = getTotalStudyHoursThisWeek(state, selectedDate);
   const medals = getEarnedMedals(state, selectedDate);
   const dateStripKeys = useMemo(() => getDateStripKeys(new Date(), 6, 7), []);
-  const quote = DAILY_QUOTES[state.quoteIndex % DAILY_QUOTES.length];
+  const todayCaption = useMemo(() => getDailyCaption(new Date()), []);
+  const pastQuotes = useMemo(
+    () => getPastDailyQuotes(todayCaption.dateKey),
+    [todayCaption.dateKey]
+  );
+  const [pastQuoteOffset, setPastQuoteOffset] = useState(0);
+  const activeQuoteText =
+    pastQuoteOffset > 0 && pastQuotes[pastQuoteOffset - 1]
+      ? pastQuotes[pastQuoteOffset - 1].quote
+      : todayCaption.quote;
 
   const coverflowItems: CoverflowItem[] = useMemo(
     () => [
@@ -189,7 +198,7 @@ export const SectionPreview: React.FC<SectionPreviewProps> = ({ section }) => {
                 {getGreeting()}, {state.profile.name}
               </h1>
               <p className="mt-1 text-sm text-[var(--text-secondary)]">
-                “{quote.text}” — <span className="font-semibold">{quote.author}</span>
+                “{activeQuoteText}”
               </p>
             </div>
 
@@ -210,8 +219,16 @@ export const SectionPreview: React.FC<SectionPreviewProps> = ({ section }) => {
                 }
               />
               <div className="space-y-2">
-                <PillButton size="sm" variant="glass" onClick={actions.cycleQuote}>
-                  Next quote
+                <PillButton
+                  size="sm"
+                  variant="glass"
+                  disabled={pastQuotes.length === 0}
+                  onClick={() => {
+                    if (pastQuotes.length === 0) return;
+                    setPastQuoteOffset((prev) => (prev + 1) % (pastQuotes.length + 1));
+                  }}
+                >
+                  Past quotes
                 </PillButton>
                 {selectedDate !== todayKey && (
                   <div>

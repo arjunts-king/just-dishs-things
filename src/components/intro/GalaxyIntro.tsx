@@ -1,8 +1,9 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { GeniePachuu, type GenieMood } from '../genie/GeniePachuu';
 import { usePrefersReducedMotion } from '../ui/usePrefersReducedMotion';
 import { CartoonGalaxyBackdrop } from './CartoonGalaxyBackdrop';
+import { getDailyCaption } from '../../data/dailyCaptions';
 
 export interface GalaxyIntroProps {
   onComplete: () => void;
@@ -30,8 +31,7 @@ interface StardustParticle {
   color: string;
 }
 
-const INTRO_LINES = [
-  "Heyy Disshh, it's me, Genie Pachuu.",
+const STATIC_INTRO_FOLLOWUPS = [
   "Of all the stars in this galaxy, you're my favourite one.",
   'Your wish is my to-do list. Shall we?',
 ];
@@ -80,6 +80,11 @@ const GoldenLampSvg: React.FC<{ className?: string }> = ({ className = '' }) => 
 
 export const GalaxyIntro: React.FC<GalaxyIntroProps> = ({ onComplete }) => {
   const reducedMotion = usePrefersReducedMotion();
+  const dailyCaption = useMemo(() => getDailyCaption(new Date()), []);
+  const introLines = useMemo(
+    () => [dailyCaption.genie, ...STATIC_INTRO_FOLLOWUPS],
+    [dailyCaption.genie]
+  );
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const enterBtnRef = useRef<HTMLButtonElement | null>(null);
 
@@ -89,7 +94,7 @@ export const GalaxyIntro: React.FC<GalaxyIntroProps> = ({ onComplete }) => {
     reducedMotion ? 'wave' : 'idle'
   );
   const [visibleLinesCount, setVisibleLinesCount] = useState(
-    reducedMotion ? INTRO_LINES.length : 0
+    reducedMotion ? 3 : 0
   );
   const [showButton, setShowButton] = useState(reducedMotion);
   const [warping, setWarping] = useState(false);
@@ -126,7 +131,7 @@ export const GalaxyIntro: React.FC<GalaxyIntroProps> = ({ onComplete }) => {
       setShowLamp(true);
       setShowGenie(true);
       setGenieMood('wave');
-      setVisibleLinesCount(INTRO_LINES.length);
+      setVisibleLinesCount(3);
       setShowButton(true);
       return;
     }
@@ -543,7 +548,7 @@ export const GalaxyIntro: React.FC<GalaxyIntroProps> = ({ onComplete }) => {
 
         {/* Word-by-word scripted lines */}
         <div className="space-y-2 min-h-[108px] flex flex-col items-center justify-center px-2">
-          {INTRO_LINES.slice(0, visibleLinesCount).map((line, lineIdx) => {
+          {introLines.slice(0, visibleLinesCount).map((line, lineIdx) => {
             const words = line.split(' ');
             const isFirst = lineIdx === 0;
             return (

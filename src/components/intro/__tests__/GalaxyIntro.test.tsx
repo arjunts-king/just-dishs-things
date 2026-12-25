@@ -1,6 +1,7 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { GalaxyIntro } from '../GalaxyIntro';
+import { getDailyCaption } from '../../../data/dailyCaptions';
 
 describe('GalaxyIntro with Genie Pachuu', () => {
   beforeEach(() => {
@@ -12,21 +13,23 @@ describe('GalaxyIntro with Genie Pachuu', () => {
     vi.restoreAllMocks();
   });
 
-  it('reveals lamp, Genie Pachuu, word-by-word lines, and focused CTA, waiting for user click', () => {
+  it('reveals lamp, Genie Pachuu, daily caption line, and focused CTA, waiting for user click', () => {
+    vi.setSystemTime(new Date(2027, 0, 15, 10, 30, 0));
+    const expectedCaption = getDailyCaption('2027-01-15');
     const onComplete = vi.fn();
     render(<GalaxyIntro onComplete={onComplete} />);
 
     expect(screen.getByRole('button', { name: /^Skip$/i })).toBeInTheDocument();
     expect(onComplete).not.toHaveBeenCalled();
 
-    // Advance past 2.05s, 2.75s, 3.45s, and 4.1s
+    // Advance past 2.25s, 2.95s, 3.65s, and 4.2s
     act(() => {
-      vi.advanceTimersByTime(4200);
+      vi.advanceTimersByTime(4300);
     });
 
     expect(
       screen.getByText(/Heyy/i).closest('p')
-    ).toHaveTextContent("Heyy Disshh, it's me, Genie Pachuu.");
+    ).toHaveTextContent(expectedCaption.genie);
     expect(
       screen.getByText(/favourite/i).closest('p')
     ).toHaveTextContent("Of all the stars in this galaxy, you're my favourite one.");

@@ -37,7 +37,7 @@ import { PillButton } from '../components/ui/PillButton';
 import { ProgressRing } from '../components/ui/ProgressRing';
 import { SparklesBurst } from '../components/ui/SparklesBurst';
 import { usePlanner } from '../store/PlannerContext';
-import { DAILY_QUOTES } from '../store/seed';
+import { getDailyCaption, getPastDailyQuotes } from '../data/dailyCaptions';
 import {
   get2027GoalsProgress,
   getDailyLog,
@@ -137,7 +137,25 @@ export const TodayView: React.FC = () => {
   const studyHoursThisWeek = getTotalStudyHoursThisWeek(state, selectedDate);
   const medals = getEarnedMedals(state, selectedDate);
   const dateStripKeys = useMemo(() => getDateStripKeys(new Date(), 6, 7), []);
-  const quote = DAILY_QUOTES[state.quoteIndex % DAILY_QUOTES.length];
+  const todayCaption = useMemo(() => getDailyCaption(new Date()), []);
+  const pastQuotes = useMemo(
+    () => getPastDailyQuotes(todayCaption.dateKey),
+    [todayCaption.dateKey]
+  );
+  // 0 = today's quote; 1..pastQuotes.length = earlier days (newest-first)
+  const [pastQuoteOffset, setPastQuoteOffset] = useState(0);
+  const activeQuote =
+    pastQuoteOffset > 0 && pastQuotes[pastQuoteOffset - 1]
+      ? {
+          text: pastQuotes[pastQuoteOffset - 1].quote,
+          dateKey: pastQuotes[pastQuoteOffset - 1].dateKey,
+          isPast: true,
+        }
+      : {
+          text: todayCaption.quote,
+          dateKey: todayCaption.dateKey,
+          isPast: false,
+        };
 
   // Top 3 Priorities state
   const top3Slots = useMemo<ParsedTop3Slot[]>(
@@ -287,8 +305,8 @@ export const TodayView: React.FC = () => {
 
   const handleSaveQuoteToNotes = () => {
     actions.addNote({
-      title: `Quote — ${quote.author}`,
-      body: `“${quote.text}” — ${quote.author}`,
+      title: `Daily Quote — ${activeQuote.dateKey}`,
+      body: `“${activeQuote.text}”`,
       tags: ['quote', '2027'],
       pinned: false,
     });
@@ -494,23 +512,41 @@ export const TodayView: React.FC = () => {
             {/* Daily Quote Card */}
             <figure className="rounded-2xl bg-white/10 border border-white/18 p-3.5 sm:p-4 space-y-2.5">
               <blockquote className="text-sm sm:text-base font-medium text-white leading-relaxed">
-                “{quote.text}”
+                “{activeQuote.text}”
               </blockquote>
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <figcaption className="text-xs font-bold text-[var(--text-secondary)]">
-                  — {quote.author}
+                  {activeQuote.isPast
+                    ? `Past quote • ${activeQuote.dateKey}`
+                    : `Daily sparkle • ${activeQuote.dateKey}`}
                 </figcaption>
                 <div className="flex flex-wrap items-center gap-2">
                   <PillButton
                     size="sm"
                     variant="glass"
+                    disabled={pastQuotes.length === 0}
                     onClick={() => {
-                      actions.cycleQuote();
+                      if (pastQuotes.length === 0) return;
+                      setPastQuoteOffset((prev) => (prev + 1) % (pastQuotes.length + 1));
                       setQuoteStatus(null);
                     }}
                   >
-                    Next quote
+                    {activeQuote.isPast && pastQuoteOffset >= pastQuotes.length
+                      ? "Today's quote"
+                      : 'Past quotes'}
                   </PillButton>
+                  {activeQuote.isPast && pastQuoteOffset < pastQuotes.length && (
+                    <PillButton
+                      size="sm"
+                      variant="glass"
+                      onClick={() => {
+                        setPastQuoteOffset(0);
+                        setQuoteStatus(null);
+                      }}
+                    >
+                      Today
+                    </PillButton>
+                  )}
                   <PillButton
                     size="sm"
                     variant="subtle"
